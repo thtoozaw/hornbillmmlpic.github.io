@@ -1,0 +1,3904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HornbillMyanmar LPIC1 Trainer | Interactive Exam Lab Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            termBg: '#0d1117',
+            termHeader: '#161b22',
+            phosphor: '#39d353',
+            amberTerm: '#f59e0b',
+            academicBg: '#f8fafc',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars for terminal and academic pane */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .academic-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .academic-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .term-scroll::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 9999px;
+    }
+    .term-scroll::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .vm-pulse {
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+    /* Prevent mobile zoom on input focus while maintaining monospace sharpness */
+    #terminal-input {
+      font-size: 14px;
+      caret-color: #39d353;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans antialiased h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <!-- TOP CONTROL BAR -->
+  <header class="bg-slate-950 text-slate-200 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-md">
+    <!-- Brand & VM Status -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm shadow-inner">
+          $_
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-white text-sm sm:text-base">HornbillMyanmar LPIC1 Trainer</span>
+            <span class="hidden md:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">101-500 & 102-500</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Interactive Virtual Linux Lab & Automated Exam Verifier</p>
+        </div>
+      </div>
+
+      <!-- VM Hardware / Status Pill -->
+      <div class="hidden xl:flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1 font-mono text-xs text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 vm-pulse"></span>
+        <span class="text-slate-400">[VM:</span>
+        <span class="text-emerald-400 font-semibold">lpic1-node01</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-300">Kernel 6.8.0-45-lpic</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-amber-400">Status: RUNNING</span>
+        <span class="text-slate-400">]</span>
+      </div>
+    </div>
+
+    <!-- Center / Right Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Exam Readiness Progress Pill -->
+      <button onclick="openReadinessModal()" title="View LPIC-1 Objective Readiness Breakdown"
+        class="group flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 sm:px-3 py-1.5 transition cursor-pointer">
+        <div class="text-left">
+          <div class="flex items-center justify-between gap-3 text-[11px] font-medium">
+            <span class="text-slate-400 group-hover:text-slate-200">Exam Readiness</span>
+            <span id="header-progress-text" class="font-mono font-bold text-emerald-400">0/28 (0%)</span>
+          </div>
+          <div class="w-24 sm:w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <span class="text-xs font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded hidden sm:inline">
+          <span id="header-xp">0</span> XP
+        </span>
+      </button>
+
+      <!-- Quick Cheat Sheet / Man Viewer Button -->
+      <button onclick="openManModal()"
+        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="hidden md:inline">Man Pages</span>
+      </button>
+
+      <!-- Reset VM Button -->
+      <button onclick="confirmResetVM()"
+        class="flex items-center gap-1.5 bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-800/70 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span class="hidden sm:inline">Reset VM</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE TAB SWITCHER (Visible on small screens) -->
+  <div class="lg:hidden flex bg-slate-900 border-b border-slate-800 shrink-0">
+    <button id="mob-tab-lab" onclick="switchMobilePane('lab')" class="flex-1 py-2 text-xs font-semibold text-emerald-400 border-b-2 border-emerald-400 bg-slate-800/50">
+      1. Lab Manual & Drills
+    </button>
+    <button id="mob-tab-term" onclick="switchMobilePane('term')" class="flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent">
+      2. Linux Terminal ($_)
+    </button>
+  </div>
+
+  <!-- MAIN SPLIT-PANE LAB ENVIRONMENT -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT PANE: STRUCTURED LPIC-1 CURRICULUM & LAB MANUAL -->
+    <section id="pane-lab" class="w-full lg:w-[46%] xl:w-[44%] h-full bg-academicBg border-r border-slate-300 flex flex-col overflow-hidden">
+
+      <!-- Module & Task Selector Strip -->
+      <div class="bg-white border-b border-slate-200 px-4 py-3 shrink-0 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+          <label for="module-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            LPIC-1 Exam Objective Module
+          </label>
+          <span id="module-badge" class="text-[11px] font-mono font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md self-start sm:self-auto">
+            Topic 101 & 103
+          </span>
+        </div>
+
+        <select id="module-select" onchange="selectModule(this.value)"
+          class="w-full bg-slate-50 border border-slate-300 hover:border-indigo-400 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition cursor-pointer">
+        </select>
+
+        <!-- Task Step Pills inside active module -->
+        <div id="module-tasks-pills" class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1">
+        </div>
+      </div>
+
+      <!-- Scrollable Lab Content (Linuxzoo Tutorial + Mission + Verification) -->
+      <div id="lab-scroll-container" class="flex-1 overflow-y-auto academic-scroll p-4 sm:p-5 space-y-4">
+
+        <!-- Task Header Card -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="task-number-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-slate-900 text-white">
+                DRILL #1
+              </span>
+              <span id="task-objective-tag" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
+                Obj 101.1
+              </span>
+              <span id="task-cmd-focus" class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
+                uname / lscpu
+              </span>
+            </div>
+            <span id="task-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              Pending Verification
+            </span>
+          </div>
+
+          <h1 id="task-title" class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Loading Task...
+          </h1>
+          <p id="task-subtitle" class="text-xs sm:text-sm text-slate-600 mt-1">
+            Objective description
+          </p>
+        </div>
+
+        <!-- Quick Reference / Theory Primer -->
+        <div class="bg-slate-900 text-slate-200 rounded-xl border border-slate-800 overflow-hidden shadow-xs">
+          <div class="bg-slate-800/90 px-4 py-2 border-b border-slate-700/80 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Quick Reference & Syntax Primer</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Exam Weight: High</span>
+          </div>
+          <div id="task-theory" class="p-4 text-xs sm:text-[13px] leading-relaxed space-y-2.5 text-slate-300">
+          </div>
+        </div>
+
+        <!-- YOUR MISSION (Explicit Task Requirements) -->
+        <div class="bg-white rounded-xl border-2 border-indigo-200 p-4 shadow-xs relative">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">!</span>
+              <h2 class="text-sm font-extrabold uppercase tracking-wide text-indigo-950">Your Lab Mission</h2>
+            </div>
+            <span id="task-xp-reward" class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">+50 XP</span>
+          </div>
+
+          <div id="task-mission" class="text-xs sm:text-sm text-slate-800 space-y-2 leading-relaxed">
+          </div>
+
+          <!-- Interactive Verification Feedback Box -->
+          <div id="verification-feedback" class="hidden mt-3.5 p-3 rounded-lg border text-xs font-medium">
+          </div>
+
+          <!-- Action Buttons: Verify, Hint, Solution -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <button onclick="verifyCurrentTask(true)"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg shadow-xs transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Verify / Check Task
+            </button>
+
+            <button onclick="toggleHint()"
+              class="inline-flex items-center justify-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold text-xs px-3 py-2.5 rounded-lg transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              Hint
+            </button>
+
+            <button onclick="toggleSolution()"
+              class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-lg transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Show Solution
+            </button>
+          </div>
+
+          <!-- Collapsible Hint Box -->
+          <div id="hint-box" class="hidden mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <span class="font-bold block mb-1">💡 Exam Tip / Hint:</span>
+            <span id="hint-text"></span>
+          </div>
+
+          <!-- Collapsible Solution Box -->
+          <div id="solution-box" class="hidden mt-3 p-3 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 font-mono">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-sans font-bold">Reference Solution Command(s):</span>
+              <button onclick="runSolutionInTerminal()" class="text-[11px] font-sans bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded cursor-pointer">
+                Run in Terminal ▶
+              </button>
+            </div>
+            <pre id="solution-text" class="whitespace-pre-wrap text-emerald-300 bg-black/40 p-2 rounded border border-slate-800"></pre>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Navigation Footer -->
+      <div class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between shrink-0">
+        <button id="btn-prev-task" onclick="navigateTask(-1)"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none px-3 py-2 rounded-lg transition cursor-pointer">
+          ← Previous Drill
+        </button>
+
+        <span id="footer-drill-counter" class="text-xs font-mono font-semibold text-slate-500">
+          Drill 1 of 28
+        </span>
+
+        <button id="btn-next-task" onclick="navigateTask(1)"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none px-3.5 py-2 rounded-lg transition cursor-pointer">
+          Next Drill →
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: INTERACTIVE LINUX BASH TERMINAL EMULATOR -->
+    <section id="pane-term" class="hidden lg:flex w-full lg:w-[54%] xl:w-[56%] h-full bg-termBg flex-col overflow-hidden">
+
+      <!-- Terminal Window Title Bar -->
+      <div class="bg-termHeader border-b border-slate-800 px-3.5 py-2 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <span id="term-window-title" class="ml-2 font-mono text-xs text-slate-300 font-medium truncate">
+            student@lpic1-node01: ~ (bash)
+          </span>
+        </div>
+
+        <!-- Quick Terminal Utility Buttons -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="insertTextAndFocus('ls -la')" class="text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer" title="List files">ls -la</button>
+          <button onclick="insertTextAndFocus('pwd')" class="text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer" title="Print working directory">pwd</button>
+          <button onclick="clearTerminal()" class="text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer" title="Clear terminal (Ctrl+L)">clear</button>
+        </div>
+      </div>
+
+      <!-- Terminal Scrollable Output Buffer -->
+      <div id="terminal-output" onclick="focusTerminalInput()"
+        class="flex-1 overflow-y-auto term-scroll p-3.5 sm:p-4 font-mono text-[13px] sm:text-sm leading-relaxed text-slate-200 cursor-text space-y-1">
+      </div>
+
+      <!-- Active Prompt Input Line -->
+      <div id="terminal-input-bar" onclick="focusTerminalInput()"
+        class="bg-termBg border-t border-slate-800/80 px-3.5 sm:px-4 py-2.5 flex items-center gap-2 font-mono text-[13px] sm:text-sm shrink-0">
+        <span id="terminal-prompt" class="text-phosphor font-semibold whitespace-nowrap shrink-0">student@lpic1-node01:~$</span>
+        <input id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          placeholder="Type a Linux command (e.g., help, ls -la, man grep)..."
+          class="flex-1 bg-transparent text-slate-100 focus:outline-none font-mono w-full min-w-0" />
+      </div>
+
+      <!-- Mobile Quick-Key Helper Strip (Tab, Pipe, Redirect, Up/Down) -->
+      <div class="bg-slate-950 border-t border-slate-800 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <span class="text-[10px] font-mono text-slate-500 uppercase px-1">Keys:</span>
+        <button onclick="handleTabComplete()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs border border-slate-700 cursor-pointer">Tab ⇥</button>
+        <button onclick="appendCharToInput(' | ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs border border-slate-700 cursor-pointer">|</button>
+        <button onclick="appendCharToInput(' > ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs border border-slate-700 cursor-pointer">&gt;</button>
+        <button onclick="appendCharToInput(' >> ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs border border-slate-700 cursor-pointer">&gt;&gt;</button>
+        <button onclick="appendCharToInput(' && ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-400 font-mono text-xs border border-slate-700 cursor-pointer">&amp;&amp;</button>
+        <button onclick="appendCharToInput(' -')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700 cursor-pointer">-</button>
+        <button onclick="appendCharToInput('/')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700 cursor-pointer">/</button>
+        <button onclick="historyNavigate(-1)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700 cursor-pointer">↑ Prev</button>
+        <button onclick="historyNavigate(1)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700 cursor-pointer">↓ Next</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- EXAM READINESS MODAL -->
+  <div id="readiness-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">LPIC-1 Exam Readiness & Objective Matrix</h3>
+          <p class="text-xs text-slate-400">Real-time mastery breakdown across Exam 101-500 & 102-500 domains</p>
+        </div>
+        <button onclick="closeReadinessModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div id="readiness-body" class="p-5 overflow-y-auto space-y-4 text-sm">
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end">
+        <button onclick="closeReadinessModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">Close Matrix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAN PAGES / CHEAT SHEET MODAL -->
+  <div id="man-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-slate-200 rounded-2xl border border-slate-700 max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-slate-950 px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sky-400 font-mono font-bold text-sm">MAN(1)</span>
+          <h3 class="font-bold text-sm sm:text-base text-white">LPIC-1 Built-in Manual & Command Reference</h3>
+        </div>
+        <button onclick="closeManModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-800 bg-slate-900/90 flex flex-wrap gap-1.5" id="man-cmd-buttons">
+      </div>
+      <div id="man-modal-content" class="p-5 overflow-y-auto term-scroll font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap bg-termBg flex-1">
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET VM CONFIRMATION DIALOG (No native confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-600 mb-2">
+        <div class="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center font-bold">!</div>
+        <h3 class="font-bold text-base text-slate-900">Reset Virtual Machine State?</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+        This will restore <code class="font-mono bg-slate-100 px-1 rounded">lpic1-node01</code> back to its clean initial boot snapshot (restoring <code class="font-mono bg-slate-100 px-1 rounded">/etc</code>, <code class="font-mono bg-slate-100 px-1 rounded">/home/student</code>, processes, users, and mounts). Your completed task progress badges can either be kept or cleared.
+      </p>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">Cancel</button>
+        <button onclick="executeResetVM(false)" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">Reset Filesystem Only</button>
+        <button onclick="executeResetVM(true)" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">Full Factory Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white border border-emerald-500/60 shadow-2xl rounded-xl p-3.5 flex items-start gap-3 transition-all">
+    <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">✓</div>
+    <div class="text-xs">
+      <div id="toast-title" class="font-bold text-emerald-300">Task Completed!</div>
+      <div id="toast-msg" class="text-slate-300 mt-0.5">Great job! Moving to next objective...</div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   HORNBILLMYANMAR LPIC1 TRAINER - VIRTUAL MACHINE & BASH ENGINE
+   Single-File Complete Architecture
+   ============================================================================ */
+
+// ----------------------------------------------------------------------------
+// 1. BUILT-IN MAN PAGES DATABASE (LPIC-1 Core Commands)
+// ----------------------------------------------------------------------------
+const MAN_PAGES = {
+  ls: `NAME
+    ls - list directory contents
+
+SYNOPSIS
+    ls [OPTION]... [FILE]...
+
+DESCRIPTION
+    List information about the FILEs (the current directory by default).
+    -a, --all       do not ignore entries starting with .
+    -l              use a long listing format (permissions, links, owner, group, size, date)
+    -h, --human-readable  with -l, print sizes like 1K 234M 2G
+    -i, --inode     print the index number (inode) of each file
+    -R, --recursive list subdirectories recursively`,
+
+  grep: `NAME
+    grep, egrep - print lines that match patterns
+
+SYNOPSIS
+    grep [OPTION]... PATTERNS [FILE]...
+
+DESCRIPTION
+    grep searches for PATTERNS in each FILE.
+    -i, --ignore-case   ignore case distinctions in patterns and data
+    -v, --invert-match  select non-matching lines
+    -n, --line-number   prefix each line of output with the 1-based line number
+    -c, --count         print only a count of selected lines per FILE
+    -r, --recursive     read all files under each directory, recursively
+    -E, --extended-regexp  interpret PATTERNS as extended regular expressions (same as egrep)`,
+
+  find: `NAME
+    find - search for files in a directory hierarchy
+
+SYNOPSIS
+    find [path...] [expression]
+
+DESCRIPTION
+    Recursively searches the directory tree rooted at each given path.
+    -name pattern   Base of file name matches shell pattern (use quotes e.g. "*.log")
+    -type c         File is of type c: f (regular file), d (directory), l (symbolic link)
+    -size n[cwbkMG] File uses n units of space (+10M for >10MB, -1k for <1KB)
+    -perm mode      File's permission bits are exactly mode (octal, e.g. 644 or 4755)
+    -user uname     File is owned by user uname`,
+
+  chmod: `NAME
+    chmod - change file mode bits
+
+SYNOPSIS
+    chmod [OPTION]... MODE[,MODE]... FILE...
+    chmod [OPTION]... OCTAL-MODE FILE...
+
+DESCRIPTION
+    Changes the file mode bits of each given file according to mode.
+    Octal digits: 4 = read (r), 2 = write (w), 1 = execute (x).
+    Special bits (4th leading digit): 4 = SUID, 2 = SGID, 1 = Sticky bit.
+    Symbolic format: [ugoa][+-=][rwxst] (e.g., u+x, g-w, o=r, a+rx).`,
+
+  chown: `NAME
+    chown - change file owner and group
+
+SYNOPSIS
+    chown [OPTION]... [OWNER][:[GROUP]] FILE...
+
+DESCRIPTION
+    chown changes the user and/or group ownership of each given file.
+    -R, --recursive operate on files and directories recursively
+    Example: chown root:developers /opt/app.sh`,
+
+  ln: `NAME
+    ln - make links between files
+
+SYNOPSIS
+    ln [OPTION]... TARGET LINK_NAME
+
+DESCRIPTION
+    In the 1st form, create a link to TARGET with the name LINK_NAME.
+    By default, makes hard links (sharing the exact same inode number).
+    -s, --symbolic  make symbolic links instead of hard links`,
+
+  tar: `NAME
+    tar - an archiving utility
+
+SYNOPSIS
+    tar [OPERATION] [OPTIONS] [ARCHIVE] [FILE]...
+
+DESCRIPTION
+    GNU 'tar' saves many files together into a single tape or disk archive.
+    -c, --create    create a new archive
+    -x, --extract   extract files from an archive
+    -t, --list      list the contents of an archive
+    -v, --verbose   verbosely list files processed
+    -f, --file=ARCHIVE  use archive file ARCHIVE
+    -z, --gzip      filter the archive through gzip (.tar.gz / .tgz)
+    -j, --bzip2     filter the archive through bzip2 (.tar.bz2)`,
+
+  cut: `NAME
+    cut - remove sections from each line of files
+
+SYNOPSIS
+    cut OPTION... [FILE]...
+
+DESCRIPTION
+    Print selected parts of lines from each FILE to standard output.
+    -d, --delimiter=DELIM  use DELIM instead of TAB for field delimiter
+    -f, --fields=LIST      select only these fields (e.g., -f1, -f1,3, -f1-4)
+    -c, --characters=LIST  select only these characters`,
+
+  sed: `NAME
+    sed - stream editor for filtering and transforming text
+
+SYNOPSIS
+    sed [OPTION]... {script} [input-file]...
+
+DESCRIPTION
+    sed is a stream editor used to perform basic text transformations on an input stream.
+    Common commands:
+      sed 's/old/new/' file      Replace first occurrence of 'old' with 'new' per line
+      sed 's/old/new/g' file     Replace ALL occurrences globally on each line
+      sed -i 's/old/new/g' file  Edit file in-place
+      sed -n '2,5p' file         Print only lines 2 through 5`,
+
+  awk: `NAME
+    awk - pattern scanning and processing language
+
+SYNOPSIS
+    awk [ -F fs ] 'program' [ file ... ]
+
+DESCRIPTION
+    Scans each input file for lines that match any of a set of patterns.
+    -F fs           Use fs for the input field separator (default is whitespace)
+    Variables: $0 (whole line), $1 (first field), $2 (second field), NR (line number), NF (field count)
+    Example: awk -F: '{print $1, $7}' /etc/passwd`,
+
+  ps: `NAME
+    ps - report a snapshot of the current processes
+
+SYNOPSIS
+    ps [options]
+
+DESCRIPTION
+    Displays information about a selection of the active processes.
+    ps aux          BSD syntax: view every process on the system with user & CPU/MEM stats
+    ps -ef          Standard UNIX syntax: full-format listing including PPID`,
+
+  kill: `NAME
+    kill - send a signal to a process
+
+SYNOPSIS
+    kill [-s sigspec | -n signum | -sigspec] pid ...
+
+DESCRIPTION
+    Sends the specified signal to the specified processes.
+    Common LPIC-1 Signals:
+      1  (HUP)  - Hangup / reload configuration
+      9  (KILL) - Non-catchable, non-ignorable forceful kill
+      15 (TERM) - Software termination signal (default graceful kill)`,
+
+  systemctl: `NAME
+    systemctl - Control the systemd system and service manager
+
+SYNOPSIS
+    systemctl [OPTIONS...] COMMAND [UNIT...]
+
+DESCRIPTION
+    Introspect and control the state of the "systemd" system and service manager.
+    status UNIT     Show runtime status information about one or more units
+    start UNIT      Start (activate) one or more units
+    stop UNIT       Stop (deactivate) one or more units
+    restart UNIT    Stop and then start one or more units
+    enable UNIT     Enable one or more units to start at boot
+    disable UNIT    Disable one or more units from starting at boot`,
+
+  useradd: `NAME
+    useradd - create a new user or update default new user information
+
+SYNOPSIS
+    useradd [options] LOGIN
+
+DESCRIPTION
+    Creates a new user account using values specified on the command line.
+    -m, --create-home       create the user's home directory
+    -s, --shell SHELL       login shell of the new account (e.g., /bin/bash)
+    -g, --gid GROUP         name or ID of the primary group
+    -G, --groups GROUPS     list of supplementary groups
+    -u, --uid UID           user ID of the new account`,
+
+  crontab: `NAME
+    crontab - maintain crontab files for individual users
+
+SYNOPSIS
+    crontab [ -u user ] file
+    crontab [ -u user ] [ -l | -r | -e ]
+
+DESCRIPTION
+    Crontab format: MIN HOUR DOM MON DOW COMMAND
+      * * * * * command
+      (minute 0-59, hour 0-23, day of month 1-31, month 1-12, day of week 0-7)
+    -l   display the current crontab on standard output
+    -e   edit the current crontab
+    -r   remove the current crontab`,
+
+  ip: `NAME
+    ip - show / manipulate routing, network devices, interfaces and tunnels
+
+SYNOPSIS
+    ip [ OPTIONS ] OBJECT { COMMAND | help }
+
+DESCRIPTION
+    Modern iproute2 replacement for ifconfig and route.
+    ip addr (ip a)      display protocol addresses (IPv4/IPv6) on interfaces
+    ip link             display/modify network interfaces
+    ip route (ip r)     display/modify the kernel routing table`,
+
+  ss: `NAME
+    ss - another utility to investigate sockets
+
+SYNOPSIS
+    ss [options]
+
+DESCRIPTION
+    Modern iproute2 replacement for netstat.
+    -t, --tcp           display TCP sockets
+    -u, --udp           display UDP sockets
+    -l, --listening     display only listening sockets
+    -n, --numeric       do not resolve service names (show port numbers)
+    -p, --processes     show process using socket`
+};
+
+// ----------------------------------------------------------------------------
+// 2. VIRTUAL MACHINE STATE & FILESYSTEM ENGINE
+// ----------------------------------------------------------------------------
+let vmState = null;
+let commandHistory = [];
+let historyIndex = -1;
+let currentModuleIndex = 0;
+let currentTaskIndex = 0;
+let completedTasks = new Set();
+let totalXP = 0;
+
+// Load saved progress from localStorage if available
+try {
+  const saved = JSON.parse(localStorage.getItem('lpic1_lab_progress_v1') || '{}');
+  if (Array.isArray(saved.completed)) completedTasks = new Set(saved.completed);
+  if (typeof saved.xp === 'number') totalXP = saved.xp;
+} catch (e) { /* ignore storage errors */ }
+
+function saveProgress() {
+  try {
+    localStorage.setItem('lpic1_lab_progress_v1', JSON.stringify({
+      completed: Array.from(completedTasks),
+      xp: totalXP
+    }));
+  } catch (e) { /* ignore */ }
+}
+
+// Create a fresh virtual lab VM state
+function createInitialVMState() {
+  let nextInode = 1001;
+  const allocInode = () => nextInode++;
+
+  // Helper to construct filesystem node
+  const dir = (mode = 0o755, owner = 'root', group = 'root', children = {}) => ({
+    type: 'dir',
+    mode,
+    owner,
+    group,
+    inode: allocInode(),
+    mtime: 'Dec  5 05:30',
+    children
+  });
+
+  const file = (content = '', mode = 0o644, owner = 'root', group = 'root', customInode = null) => ({
+    type: 'file',
+    mode,
+    owner,
+    group,
+    inode: customInode || allocInode(),
+    mtime: 'Dec  5 05:30',
+    content
+  });
+
+  const symlink = (target, owner = 'root', group = 'root') => ({
+    type: 'symlink',
+    mode: 0o777,
+    owner,
+    group,
+    inode: allocInode(),
+    mtime: 'Dec  5 05:30',
+    target
+  });
+
+  const rootFS = dir(0o755, 'root', 'root', {
+    bin: dir(0o755, 'root', 'root', {
+      bash: file('#!/bin/bash\n# GNU Bourne-Again SHell binary', 0o755),
+      ls: file('# ELF binary: ls', 0o755),
+      grep: file('# ELF binary: grep', 0o755),
+      cat: file('# ELF binary: cat', 0o755),
+    }),
+    etc: dir(0o755, 'root', 'root', {
+      passwd: file(
+`root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+sshd:x:108:65534::/run/sshd:/usr/sbin/nologin
+student:x:1000:1000:LPIC Student:/home/student:/bin/bash
+sysadmin:x:1001:1001:Senior Admin:/home/sysadmin:/bin/bash
+webdev:x:1002:1002:Web Developer:/home/webdev:/bin/sh`, 0o644),
+      group: file(
+`root:x:0:
+daemon:x:1:
+sudo:x:27:student,sysadmin
+www-data:x:33:webdev
+student:x:1000:
+sysadmin:x:1001:
+webdev:x:1002:
+developers:x:1010:webdev`, 0o644),
+      shadow: file(
+`root:$6$rounds=656000$hashroot:19800:0:99999:7:::
+student:$6$rounds=656000$hashstud:19800:0:99999:7:::
+sysadmin:$6$rounds=656000$hashadm:19800:0:99999:7:::`, 0o640, 'root', 'shadow'),
+      fstab: file(
+`# /etc/fstab: static file system information.
+UUID=8f3a1c20-4b11-49d0-91a2-001122334455  /          ext4  errors=remount-ro  0  1
+UUID=a1b2c3d4-5566-7788-99aa-bbccddeeff00  /boot      ext4  defaults           0  2
+UUID=99887766-5544-3322-1100-ffeeddccbbaa  none       swap  sw                 0  0
+/dev/sdb1                                  /mnt/data  ext4  defaults,noauto    0  2`, 0o644),
+      hosts: file(
+`127.0.0.1       localhost
+127.0.1.1       lpic1-node01.hornbill.local lpic1-node01
+10.10.20.15     db-primary.internal
+10.10.20.22     web-edge01.internal`, 0o644),
+      'resolv.conf': file(
+`nameserver 1.1.1.1
+nameserver 8.8.8.8
+search hornbill.local`, 0o644),
+      ssh: dir(0o755, 'root', 'root', {
+        sshd_config: file(
+`Port 22
+Protocol 2
+PermitRootLogin yes
+PasswordAuthentication yes
+PubkeyAuthentication yes
+X11Forwarding no
+Subsystem sftp /usr/lib/openssh/sftp-server`, 0o644)
+      }),
+      crontab: file(
+`# /etc/crontab: system-wide crontab
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+17 *    * * *   root    cd / && run-parts --report /etc/cron.hourly`, 0o644)
+    }),
+    home: dir(0o755, 'root', 'root', {
+      student: dir(0o755, 'student', 'student', {
+        '.bashrc': file('# ~/.bashrc: executed by bash(1) for non-login shells.\nexport PS1="\\u@\\h:\\w\\$ "\nalias ll="ls -alF"\n', 0o644, 'student', 'student'),
+        '.profile': file('# ~/.profile\nPATH="$HOME/bin:$PATH"\n', 0o644, 'student', 'student'),
+        'notes.txt': file(
+`LPIC-1 Study Notes:
+1. Linux Boot Process: BIOS/UEFI -> Bootloader (GRUB2) -> Kernel -> systemd (PID 1).
+2. Runlevels / Targets: multi-user.target (3), graphical.target (5).
+3. Filesystem Hierarchy Standard (FHS): /etc for config, /var for variable logs/spool.`, 0o644, 'student', 'student'),
+        'servers.csv': file(
+`hostname,ip,role,region,status
+web-01,10.0.1.10,frontend,us-east,active
+db-01,10.0.1.20,database,us-east,active
+cache-01,10.0.1.30,redis,eu-west,maintenance
+web-02,10.0.1.11,frontend,us-east,active
+worker-01,10.0.1.40,queue,ap-south,active
+db-02,10.0.1.21,database,eu-west,standby`, 0o644, 'student', 'student'),
+        'access_codes.txt': file(
+`ALPHA-992
+BETA-104
+ALPHA-992
+GAMMA-551
+BETA-104
+ALPHA-992
+DELTA-309
+GAMMA-551`, 0o644, 'student', 'student'),
+        'deploy.sh': file(
+`#!/bin/bash
+echo "Starting deployment..."
+DATE=$(date)
+echo "Deployed at $DATE"`, 0o644, 'student', 'student'),
+        projects: dir(0o755, 'student', 'student', {
+          'app.conf': file('app_name=inventory_api\nport=8080\ndebug=true\nmax_connections=100\n', 0o644, 'student', 'student'),
+          'readme.md': file('# Inventory API\nProduction microservice for warehouse tracking.\n', 0o644, 'student', 'student'),
+          'secret.key': file('SUPER-SECRET-TOKEN-84920\n', 0o666, 'student', 'student')
+        })
+      })
+    }),
+    var: dir(0o755, 'root', 'root', {
+      log: dir(0o755, 'root', 'root', {
+        syslog: file(
+`Dec  5 05:01:12 lpic1-node01 systemd[1]: Started Session 42 of user student.
+Dec  5 05:04:19 lpic1-node01 kernel: [ 124.812] eth0: Link is Up - 1Gbps/Full
+Dec  5 05:10:02 lpic1-node01 CRON[1420]: (root) CMD (command -v debian-sa1 > /dev/null)
+Dec  5 05:14:44 lpic1-node01 nginx[1510]: ERROR: upstream timed out (110: Connection timed out)
+Dec  5 05:18:09 lpic1-node01 sshd[1602]: Accepted publickey for student from 192.168.1.50 port 54122
+Dec  5 05:22:31 lpic1-node01 systemd[1]: Starting Daily apt download activities...
+Dec  5 05:25:10 lpic1-node01 kernel: [ 982.104] Out of memory: Killed process 2190 (java)
+Dec  5 05:28:55 lpic1-node01 nginx[1510]: WARN: worker_connections are not enough`, 0o644),
+        'auth.log': file(
+`Dec  5 04:55:01 lpic1-node01 sshd[1101]: Failed password for invalid user admin from 203.0.113.45 port 44120 ssh2
+Dec  5 04:55:04 lpic1-node01 sshd[1101]: Failed password for invalid user admin from 203.0.113.45 port 44120 ssh2
+Dec  5 04:56:12 lpic1-node01 sshd[1120]: Failed password for root from 198.51.100.77 port 39102 ssh2
+Dec  5 05:01:10 lpic1-node01 sshd[1205]: Accepted password for student from 192.168.1.50 port 54120 ssh2
+Dec  5 05:12:33 lpic1-node01 sudo:  student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/systemctl status sshd
+Dec  5 05:19:40 lpic1-node01 sshd[1688]: Failed password for root from 203.0.113.45 port 51002 ssh2`, 0o640)
+      }),
+      www: dir(0o755, 'www-data', 'www-data', {
+        html: dir(0o755, 'www-data', 'www-data', {
+          'index.html': file('<html><body><h1>LPIC-1 Apache/Nginx Node</h1></body></html>\n', 0o644, 'www-data', 'www-data')
+        })
+      })
+    }),
+    opt: dir(0o755, 'root', 'root', {
+      scripts: dir(0o755, 'root', 'root', {
+        'backup.sh': file('#!/bin/bash\ntar -czf /tmp/backup.tar.gz /etc\n', 0o750, 'root', 'root')
+      })
+    }),
+    tmp: dir(0o1777, 'root', 'root', {
+      'old_cache.tmp': file('temporary data\n', 0o644, 'student', 'student')
+    }),
+    mnt: dir(0o755, 'root', 'root', {
+      data: dir(0o755, 'root', 'root', {}),
+      usb: dir(0o755, 'root', 'root', {})
+    }),
+    dev: dir(0o755, 'root', 'root', {
+      sda: file('', 0o660),
+      sda1: file('', 0o660),
+      sda2: file('', 0o660),
+      sdb: file('', 0o660),
+      sdb1: file('', 0o660),
+      null: file('', 0o666),
+      zero: file('', 0o666)
+    }),
+    proc: dir(0o555, 'root', 'root', {
+      cpuinfo: file(
+`processor       : 0
+vendor_id       : GenuineIntel
+model name      : Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+cpu MHz         : 2400.000
+cache size      : 35840 KB
+cpu cores       : 2`, 0o444),
+      meminfo: file(
+`MemTotal:        4028416 kB
+MemFree:         1842100 kB
+MemAvailable:    2910440 kB
+SwapTotal:       2097148 kB
+SwapFree:        2097148 kB`, 0o444),
+      version: file('Linux version 6.8.0-45-lpic (gcc version 13.2.0) #45-Ubuntu SMP PREEMPT_DYNAMIC\n', 0o444)
+    })
+  });
+
+  return {
+    fs: rootFS,
+    nextInode,
+    cwd: '/home/student',
+    user: 'student',
+    uid: 1000,
+    gid: 1000,
+    umask: 0o022,
+    env: {
+      USER: 'student',
+      LOGNAME: 'student',
+      HOME: '/home/student',
+      SHELL: '/bin/bash',
+      PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+      PWD: '/home/student',
+      TERM: 'xterm-256color',
+      LANG: 'en_US.UTF-8'
+    },
+    aliases: {
+      ll: 'ls -alF',
+      la: 'ls -A'
+    },
+    processes: [
+      { pid: 1, ppid: 0, user: 'root', ni: 0, cpu: '0.1', mem: '0.4', stat: 'Ss', time: '0:03', cmd: '/sbin/init splash' },
+      { pid: 412, ppid: 1, user: 'root', ni: 0, cpu: '0.0', mem: '0.3', stat: 'Ss', time: '0:01', cmd: '/lib/systemd/systemd-journald' },
+      { pid: 685, ppid: 1, user: 'root', ni: 0, cpu: '0.0', mem: '0.2', stat: 'Ss', time: '0:00', cmd: '/usr/sbin/cron -f' },
+      { pid: 740, ppid: 1, user: 'root', ni: 0, cpu: '0.1', mem: '0.5', stat: 'Ss', time: '0:02', cmd: 'sshd: /usr/sbin/sshd -D [listener]' },
+      { pid: 892, ppid: 1, user: 'www-data', ni: 0, cpu: '0.3', mem: '1.2', stat: 'S', time: '0:05', cmd: 'nginx: worker process' },
+      { pid: 1104, ppid: 740, user: 'student', ni: 0, cpu: '0.2', mem: '0.6', stat: 'Ss', time: '0:01', cmd: '-bash' },
+      { pid: 2410, ppid: 1, user: 'student', ni: 0, cpu: '78.4', mem: '4.1', stat: 'R', time: '4:12', cmd: '/usr/bin/python3 /opt/scripts/runaway_worker.py' },
+      { pid: 2588, ppid: 1, user: 'student', ni: 5, cpu: '1.2', mem: '1.8', stat: 'SN', time: '0:19', cmd: '/usr/bin/rsync -av /home/student /tmp/sync' }
+    ],
+    services: {
+      sshd: { active: 'active', enabled: 'enabled', desc: 'OpenBSD Secure Shell server' },
+      nginx: { active: 'inactive', enabled: 'disabled', desc: 'A high performance web server and a reverse proxy server' },
+      cron: { active: 'active', enabled: 'enabled', desc: 'Regular background program processing daemon' },
+      ufw: { active: 'inactive', enabled: 'disabled', desc: 'Uncomplicated firewall' }
+    },
+    mounts: [
+      { device: '/dev/sda1', mountpoint: '/', fstype: 'ext4', options: 'rw,relatime', size: '40G', used: '11G', avail: '27G', pct: '29%' },
+      { device: '/dev/sda2', mountpoint: '/boot', fstype: 'ext4', options: 'rw,relatime', size: '1.0G', used: '185M', avail: '745M', pct: '20%' },
+      { device: 'tmpfs', mountpoint: '/run', fstype: 'tmpfs', options: 'rw,nosuid,nodev', size: '394M', used: '1.4M', avail: '393M', pct: '1%' }
+    ],
+    packages: {
+      htop: { installed: false, version: '3.3.0-4', manager: 'apt' },
+      tree: { installed: false, version: '2.1.1-2', manager: 'apt' },
+      curl: { installed: true, version: '8.5.0-2ubuntu10', manager: 'apt' },
+      vim: { installed: true, version: '9.1.0016-1', manager: 'apt' },
+      'openssh-server': { installed: true, version: '9.6p1-3ubuntu13', manager: 'apt' },
+      'nginx-core': { installed: true, version: '1.24.0-2ubuntu7', manager: 'apt' }
+    },
+    userCrontab: '# Edit this file to introduce tasks to be run by cron.\n# m h  dom mon dow   command\n',
+    executedCommands: [],
+    lastOutput: ''
+  };
+}
+
+vmState = createInitialVMState();
+
+// ----------------------------------------------------------------------------
+// 3. FILESYSTEM PATH RESOLUTION & PERMISSION HELPERS
+// ----------------------------------------------------------------------------
+function normalizePath(inputPath, cwd = vmState.cwd) {
+  if (!inputPath || inputPath === '.') return cwd;
+  let path = inputPath;
+  if (path === '~') return vmState.env.HOME;
+  if (path.startsWith('~/')) path = vmState.env.HOME + path.slice(1);
+  if (!path.startsWith('/')) {
+    path = (cwd === '/' ? '' : cwd) + '/' + path;
+  }
+  const parts = path.split('/').filter(Boolean);
+  const stack = [];
+  for (const part of parts) {
+    if (part === '.') continue;
+    if (part === '..') {
+      stack.pop();
+    } else {
+      stack.push(part);
+    }
+  }
+  return '/' + stack.join('/');
+}
+
+function resolveNode(path, followSymlinks = true, depth = 0) {
+  if (depth > 10) return null; // prevent symlink loops
+  const norm = normalizePath(path);
+  if (norm === '/') return { node: vmState.fs, path: '/', parent: null, name: '/' };
+  const parts = norm.split('/').filter(Boolean);
+  let curr = vmState.fs;
+  let parent = null;
+  let currPath = '';
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!curr || curr.type !== 'dir' || !curr.children[part]) {
+      return null;
+    }
+    parent = curr;
+    curr = curr.children[part];
+    currPath += '/' + part;
+    if (curr.type === 'symlink' && (followSymlinks || i < parts.length - 1)) {
+      const targetPath = curr.target.startsWith('/')
+        ? curr.target
+        : normalizePath(curr.target, currPath.substring(0, currPath.lastIndexOf('/')) || '/');
+      return resolveNode(targetPath, followSymlinks, depth + 1);
+    }
+  }
+  return { node: curr, path: norm, parent, name: parts[parts.length - 1] };
+}
+
+function resolveParentDir(path) {
+  const norm = normalizePath(path);
+  if (norm === '/') return null;
+  const idx = norm.lastIndexOf('/');
+  const parentPath = idx === 0 ? '/' : norm.slice(0, idx);
+  const baseName = norm.slice(idx + 1);
+  const parentRes = resolveNode(parentPath, true);
+  if (!parentRes || parentRes.node.type !== 'dir') return null;
+  return { parent: parentRes.node, parentPath: parentRes.path, name: baseName };
+}
+
+function formatMode(node) {
+  const typeChar = node.type === 'dir' ? 'd' : node.type === 'symlink' ? 'l' : '-';
+  const m = node.mode;
+  const chars = [
+    (m & 0o400) ? 'r' : '-',
+    (m & 0o200) ? 'w' : '-',
+    (m & 0o4000) ? ((m & 0o100) ? 's' : 'S') : ((m & 0o100) ? 'x' : '-'),
+    (m & 0o040) ? 'r' : '-',
+    (m & 0o020) ? 'w' : '-',
+    (m & 0o2000) ? ((m & 0o010) ? 's' : 'S') : ((m & 0o010) ? 'x' : '-'),
+    (m & 0o004) ? 'r' : '-',
+    (m & 0o002) ? 'w' : '-',
+    (m & 0o1000) ? ((m & 0o001) ? 't' : 'T') : ((m & 0o001) ? 'x' : '-')
+  ];
+  return typeChar + chars.join('');
+}
+
+function expandWildcards(token) {
+  if (!token.includes('*') && !token.includes('?')) return [token];
+  const lastSlash = token.lastIndexOf('/');
+  const dirPart = lastSlash === -1 ? '.' : (lastSlash === 0 ? '/' : token.slice(0, lastSlash));
+  const patternPart = lastSlash === -1 ? token : token.slice(lastSlash + 1);
+  const dirRes = resolveNode(dirPart, true);
+  if (!dirRes || dirRes.node.type !== 'dir') return [token];
+
+  const regexStr = '^' + patternPart
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.') + '$';
+  const rx = new RegExp(regexStr);
+  const matches = Object.keys(dirRes.node.children)
+    .filter(name => (!name.startsWith('.') || patternPart.startsWith('.')) && rx.test(name))
+    .sort()
+    .map(name => lastSlash === -1 ? name : (dirPart === '/' ? '/' + name : dirPart + '/' + name));
+  return matches.length > 0 ? matches : [token];
+}
+
+// ----------------------------------------------------------------------------
+// 4. LPIC-1 CURRICULUM MODULES & 28 AUTOMATED LAB DRILLS
+// ----------------------------------------------------------------------------
+const LPIC_CURRICULUM = [
+  {
+    id: 'mod-101',
+    code: '101.1 - 101.3',
+    title: 'Topic 101: System Architecture, Hardware & Boot',
+    tasks: [
+      {
+        id: 't-101-1',
+        objective: 'Obj 101.1',
+        cmdFocus: 'uname / lscpu / free',
+        title: 'Inspect Kernel Version & Hardware Architecture',
+        subtitle: 'Determine system kernel release, CPU architecture, and available memory.',
+        xp: 40,
+        theory: `
+          <p>LPIC-1 Topic 101.1 tests your ability to inspect hardware and kernel interfaces via <code class="text-emerald-400">/proc</code>, <code class="text-emerald-400">/sys</code>, and standard diagnostic utilities:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">uname -a</code> / <code class="text-amber-300">uname -r</code> — Prints kernel name, hostname, kernel release, and hardware architecture.</li>
+            <li><code class="text-amber-300">lscpu</code> — Displays CPU architecture information parsed from <code class="text-slate-200">/proc/cpuinfo</code>.</li>
+            <li><code class="text-amber-300">free -h</code> — Displays total, used, and available physical and swap memory in human-readable units.</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. Run <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">uname -r</code> to inspect the running kernel version.</p>
+          <p>2. Save the output of <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">uname -r</code> into a file named <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">/home/student/kernel.txt</code> using output redirection (<code class="font-mono">&gt;</code>).</p>
+        `,
+        hint: 'Use output redirection: uname -r > /home/student/kernel.txt (or uname -r > kernel.txt while inside /home/student).',
+        solution: 'uname -r > /home/student/kernel.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/kernel.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: 'File /home/student/kernel.txt does not exist yet.' };
+          if (!res.node.content.includes('6.8.0-45-lpic')) return { ok: false, msg: 'kernel.txt exists, but does not contain the kernel release string (6.8.0-45-lpic).' };
+          return { ok: true, msg: 'Verified! /home/student/kernel.txt contains the exact kernel release.' };
+        }
+      },
+      {
+        id: 't-101-2',
+        objective: 'Obj 101.3',
+        cmdFocus: 'systemctl',
+        title: 'Manage Systemd Services (Start & Enable)',
+        subtitle: 'Control service runtime state and boot-time persistence with systemctl.',
+        xp: 50,
+        theory: `
+          <p>Modern Linux distributions use <strong>systemd</strong> (PID 1) to manage services (units):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">systemctl status &lt;unit&gt;</code> — Checks whether a service is active (running) and enabled at boot.</li>
+            <li><code class="text-amber-300">systemctl start &lt;unit&gt;</code> — Starts the service immediately in the current session.</li>
+            <li><code class="text-amber-300">systemctl enable &lt;unit&gt;</code> — Creates symlinks so the service starts automatically at system boot.</li>
+          </ul>
+        `,
+        mission: `
+          <p>The <code class="font-mono bg-slate-100 px-1 rounded">nginx</code> web server is currently stopped and disabled.</p>
+          <p>1. Start the <code class="font-mono bg-slate-100 px-1 rounded">nginx</code> service immediately.</p>
+          <p>2. Enable <code class="font-mono bg-slate-100 px-1 rounded">nginx</code> so it starts automatically on boot.</p>
+        `,
+        hint: 'Run "systemctl start nginx" and then "systemctl enable nginx" (you can chain them with &&).',
+        solution: 'systemctl start nginx && systemctl enable nginx',
+        verify: (state) => {
+          const svc = state.services.nginx;
+          if (svc.active !== 'active' && svc.enabled !== 'enabled') {
+            return { ok: false, msg: 'nginx is still inactive and disabled. Use systemctl start and systemctl enable.' };
+          }
+          if (svc.active !== 'active') return { ok: false, msg: 'nginx is enabled, but not yet started (active).' };
+          if (svc.enabled !== 'enabled') return { ok: false, msg: 'nginx is running, but not yet enabled for boot.' };
+          return { ok: true, msg: 'Verified! nginx is both active (running) and enabled at boot.' };
+        }
+      },
+      {
+        id: 't-101-3',
+        objective: 'Obj 102.4 / 102.5',
+        cmdFocus: 'apt / dpkg',
+        title: 'Debian Package Management with APT',
+        subtitle: 'Install missing system utilities using apt package management.',
+        xp: 45,
+        theory: `
+          <p>LPIC-1 Topic 102 covers both Debian (<code class="text-emerald-400">dpkg</code>, <code class="text-emerald-400">apt</code>) and RPM (<code class="text-emerald-400">rpm</code>, <code class="text-emerald-400">yum</code>/<code class="text-emerald-400">dnf</code>) package managers:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">apt update</code> — Refreshes local package index metadata from repositories.</li>
+            <li><code class="text-amber-300">apt install &lt;pkg&gt;</code> — Resolves dependencies and installs a package.</li>
+            <li><code class="text-amber-300">dpkg -l</code> — Lists installed Debian packages and their status (<code class="text-slate-200">ii</code> = installed).</li>
+          </ul>
+        `,
+        mission: `
+          <p>Install the <code class="font-mono bg-slate-100 px-1 rounded">tree</code> utility on this system using <code class="font-mono bg-slate-100 px-1 rounded">apt</code>.</p>
+        `,
+        hint: 'Execute "apt install tree" (or "sudo apt install tree").',
+        solution: 'apt install tree',
+        verify: (state) => {
+          if (!state.packages.tree || !state.packages.tree.installed) {
+            return { ok: false, msg: 'Package "tree" is not installed yet. Run: apt install tree' };
+          }
+          return { ok: true, msg: 'Verified! Package "tree" (2.1.1-2) is installed on the system.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-103-files',
+    code: '103.1 - 103.3',
+    title: 'Topic 103A: Command Line, File Management & Archiving',
+    tasks: [
+      {
+        id: 't-103-1',
+        objective: 'Obj 103.3',
+        cmdFocus: 'mkdir -p / cp / mv',
+        title: 'Recursive Directory Trees & File Operations',
+        subtitle: 'Create nested directories in one command and organize configuration files.',
+        xp: 45,
+        theory: `
+          <p>Core GNU file manipulation commands are tested heavily on LPIC-1:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">mkdir -p dir1/dir2/dir3</code> — Creates parent directories as needed without error if they exist.</li>
+            <li><code class="text-amber-300">cp -r src dest</code> — Recursively copies directories and files.</li>
+            <li><code class="text-amber-300">mv src dest</code> — Moves or renames files and directories.</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. Create the nested directory path <code class="font-mono bg-slate-100 px-1 rounded">/home/student/lab/configs/backup</code> in a single command.</p>
+          <p>2. Copy <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects/app.conf</code> into <code class="font-mono bg-slate-100 px-1 rounded">/home/student/lab/configs/backup/</code>.</p>
+        `,
+        hint: 'Use mkdir -p /home/student/lab/configs/backup followed by cp /home/student/projects/app.conf /home/student/lab/configs/backup/',
+        solution: 'mkdir -p /home/student/lab/configs/backup && cp /home/student/projects/app.conf /home/student/lab/configs/backup/',
+        verify: (state) => {
+          const dirRes = resolveNode('/home/student/lab/configs/backup');
+          if (!dirRes || dirRes.node.type !== 'dir') return { ok: false, msg: 'Directory /home/student/lab/configs/backup not found.' };
+          const fileRes = resolveNode('/home/student/lab/configs/backup/app.conf');
+          if (!fileRes || fileRes.node.type !== 'file') return { ok: false, msg: 'app.conf has not been copied into /home/student/lab/configs/backup/.' };
+          return { ok: true, msg: 'Verified! Nested directory created and app.conf copied cleanly.' };
+        }
+      },
+      {
+        id: 't-103-2',
+        objective: 'Obj 103.3',
+        cmdFocus: 'tar -czvf',
+        title: 'Create Gzip-Compressed Tar Archives',
+        subtitle: 'Bundle and compress a project directory using GNU tar.',
+        xp: 55,
+        theory: `
+          <p>GNU <code class="text-emerald-400">tar</code> combines multiple files into a single archive and optionally pipes through compression filters:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">tar -czvf archive.tar.gz dir/</code> — <strong>c</strong>reate, g<strong>z</strong>ip compress, <strong>v</strong>erbose, <strong>f</strong>ile name.</li>
+            <li><code class="text-amber-300">tar -tzvf archive.tar.gz</code> — List contents without extracting.</li>
+            <li><code class="text-amber-300">tar -xzvf archive.tar.gz</code> — Extract a gzipped tarball.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Create a gzip-compressed tar archive named <code class="font-mono bg-slate-100 px-1 rounded">/tmp/projects_backup.tar.gz</code> containing the entire <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects</code> directory.</p>
+        `,
+        hint: 'Syntax: tar -czvf /tmp/projects_backup.tar.gz /home/student/projects',
+        solution: 'tar -czvf /tmp/projects_backup.tar.gz /home/student/projects',
+        verify: (state) => {
+          const res = resolveNode('/tmp/projects_backup.tar.gz');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/tmp/projects_backup.tar.gz does not exist yet.' };
+          if (!res.node.content.includes('projects')) return { ok: false, msg: 'Archive exists, but does not contain /home/student/projects.' };
+          return { ok: true, msg: 'Verified! /tmp/projects_backup.tar.gz created successfully.' };
+        }
+      },
+      {
+        id: 't-103-3',
+        objective: 'Obj 103.3',
+        cmdFocus: 'find',
+        title: 'Locate Files by Name and Permissions with find',
+        subtitle: 'Search directory trees using find predicates and redirect results.',
+        xp: 60,
+        theory: `
+          <p><code class="text-emerald-400">find</code> searches live directory hierarchies in real time (unlike <code class="text-emerald-400">locate</code>, which queries a prebuilt database):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">find /etc -name "*.conf"</code> — Matches files ending in <code class="text-slate-200">.conf</code>.</li>
+            <li><code class="text-amber-300">find /home -perm 666</code> — Finds world-writable files with exact permissions <code class="text-slate-200">0666</code>.</li>
+            <li><code class="text-amber-300">find /var/log -type f</code> — Matches regular files only.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Find all files under <code class="font-mono bg-slate-100 px-1 rounded">/home/student</code> that have exact permission mode <code class="font-mono bg-slate-100 px-1 rounded">666</code> and save the output path to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/insecure_files.txt</code>.</p>
+        `,
+        hint: 'Run: find /home/student -perm 666 > /home/student/insecure_files.txt',
+        solution: 'find /home/student -perm 666 > /home/student/insecure_files.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/insecure_files.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/insecure_files.txt not found.' };
+          if (!res.node.content.includes('/home/student/projects/secret.key')) {
+            return { ok: false, msg: 'insecure_files.txt does not list /home/student/projects/secret.key.' };
+          }
+          return { ok: true, msg: 'Verified! World-writable file secret.key identified and logged.' };
+        }
+      },
+      {
+        id: 't-103-4',
+        objective: 'Obj 103.1',
+        cmdFocus: 'export / env',
+        title: 'Shell Environment Variables',
+        subtitle: 'Create and export custom environment variables to child processes.',
+        xp: 45,
+        theory: `
+          <p>Shell variables are local to the current shell unless exported into the environment:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">VAR=value</code> — Sets a local shell variable (no spaces around <code class="text-slate-200">=</code>!).</li>
+            <li><code class="text-amber-300">export VAR=value</code> — Marks the variable to be inherited by child processes.</li>
+            <li><code class="text-amber-300">env</code> or <code class="text-amber-300">printenv</code> — Displays all exported environment variables.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Export an environment variable named <code class="font-mono bg-slate-100 px-1 rounded">EXAM_TARGET</code> with the value <code class="font-mono bg-slate-100 px-1 rounded">LPIC-1</code>.</p>
+        `,
+        hint: 'Type: export EXAM_TARGET=LPIC-1',
+        solution: 'export EXAM_TARGET=LPIC-1',
+        verify: (state) => {
+          if (state.env.EXAM_TARGET !== 'LPIC-1') {
+            return { ok: false, msg: `EXAM_TARGET is currently "${state.env.EXAM_TARGET || 'unset'}". Expected "LPIC-1".` };
+          }
+          return { ok: true, msg: 'Verified! EXAM_TARGET=LPIC-1 is exported in the shell environment.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-103-text',
+    code: '103.2 & 103.7',
+    title: 'Topic 103B: Text Streams, Pipes & Regular Expressions',
+    tasks: [
+      {
+        id: 't-103-5',
+        objective: 'Obj 103.7',
+        cmdFocus: 'grep -i / -c',
+        title: 'Filter Log Files with grep',
+        subtitle: 'Extract error lines from /var/log/syslog using grep.',
+        xp: 50,
+        theory: `
+          <p><code class="text-emerald-400">grep</code> filters lines matching a pattern from files or standard input:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">grep "ERROR" /var/log/syslog</code> — Prints lines containing <code class="text-slate-200">ERROR</code>.</li>
+            <li><code class="text-amber-300">grep -i "error"</code> — Case-insensitive match.</li>
+            <li><code class="text-amber-300">grep -v "CRON"</code> — Inverts match (excludes lines containing <code class="text-slate-200">CRON</code>).</li>
+          </ul>
+        `,
+        mission: `
+          <p>Extract all lines containing <code class="font-mono bg-slate-100 px-1 rounded">Failed password</code> from <code class="font-mono bg-slate-100 px-1 rounded">/var/log/auth.log</code> and save them to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/failed_ssh.log</code>.</p>
+        `,
+        hint: 'Use quotes around multi-word patterns: grep "Failed password" /var/log/auth.log > /home/student/failed_ssh.log',
+        solution: 'grep "Failed password" /var/log/auth.log > /home/student/failed_ssh.log',
+        verify: (state) => {
+          const res = resolveNode('/home/student/failed_ssh.log');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/failed_ssh.log does not exist.' };
+          const lines = res.node.content.trim().split('\n').filter(Boolean);
+          if (lines.length !== 4 || !lines.every(l => l.includes('Failed password'))) {
+            return { ok: false, msg: `Expected 4 matching lines in failed_ssh.log, found ${lines.length}.` };
+          }
+          return { ok: true, msg: 'Verified! All 4 SSH failed password log entries extracted.' };
+        }
+      },
+      {
+        id: 't-103-6',
+        objective: 'Obj 103.2',
+        cmdFocus: 'cut -d -f',
+        title: 'Extract Delimited Columns with cut',
+        subtitle: 'Parse /etc/passwd usernames and login shells using field delimiters.',
+        xp: 55,
+        theory: `
+          <p><code class="text-emerald-400">cut</code> slices columns out of structured text files like <code class="text-emerald-400">/etc/passwd</code> or CSVs:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">cut -d: -f1 /etc/passwd</code> — Splits by colon (<code class="text-slate-200">:</code>) and prints field 1 (username).</li>
+            <li><code class="text-amber-300">cut -d: -f1,7 /etc/passwd</code> — Prints field 1 (username) and field 7 (login shell).</li>
+          </ul>
+        `,
+        mission: `
+          <p>Extract only the usernames (field 1) from <code class="font-mono bg-slate-100 px-1 rounded">/etc/passwd</code> using <code class="font-mono bg-slate-100 px-1 rounded">cut</code> and save the result to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/users.txt</code>.</p>
+        `,
+        hint: 'Colon is the delimiter in /etc/passwd: cut -d: -f1 /etc/passwd > /home/student/users.txt',
+        solution: 'cut -d: -f1 /etc/passwd > /home/student/users.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/users.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/users.txt does not exist.' };
+          const content = res.node.content.trim();
+          if (!content.includes('root') || !content.includes('student') || content.includes(':')) {
+            return { ok: false, msg: 'users.txt should contain only the usernames without colons.' };
+          }
+          return { ok: true, msg: 'Verified! Clean list of system usernames saved to users.txt.' };
+        }
+      },
+      {
+        id: 't-103-7',
+        objective: 'Obj 103.2',
+        cmdFocus: 'sort | uniq',
+        title: 'Pipeline Deduplication with sort and uniq',
+        subtitle: 'Combine pipes (|), sort, and uniq to deduplicate access codes.',
+        xp: 60,
+        theory: `
+          <p>A classic LPIC-1 exam gotcha: <code class="text-emerald-400">uniq</code> <strong>only removes adjacent duplicate lines</strong>! Therefore, you must always <code class="text-emerald-400">sort</code> input before piping into <code class="text-emerald-400">uniq</code>:</p>
+          <pre class="bg-black/40 p-2 rounded text-emerald-300 mt-1">sort input.txt | uniq &gt; unique_sorted.txt</pre>
+        `,
+        mission: `
+          <p>Sort <code class="font-mono bg-slate-100 px-1 rounded">/home/student/access_codes.txt</code>, remove duplicate lines using <code class="font-mono bg-slate-100 px-1 rounded">uniq</code>, and save the clean list to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/clean_codes.txt</code>.</p>
+        `,
+        hint: 'Pipe sort into uniq: sort /home/student/access_codes.txt | uniq > /home/student/clean_codes.txt',
+        solution: 'sort /home/student/access_codes.txt | uniq > /home/student/clean_codes.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/clean_codes.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/clean_codes.txt not found.' };
+          const expected = ['ALPHA-992', 'BETA-104', 'DELTA-309', 'GAMMA-551'];
+          const actual = res.node.content.trim().split('\n').filter(Boolean);
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            return { ok: false, msg: `Expected 4 sorted unique codes (${expected.join(', ')}), got ${actual.length} lines.` };
+          }
+          return { ok: true, msg: 'Verified! Pipeline sort | uniq produced exact sorted unique codes.' };
+        }
+      },
+      {
+        id: 't-103-8',
+        objective: 'Obj 103.2',
+        cmdFocus: 'sed',
+        title: 'Stream Substitution with sed',
+        subtitle: 'Transform configuration values using sed search-and-replace.',
+        xp: 60,
+        theory: `
+          <p><code class="text-emerald-400">sed</code> (Stream EDitor) performs non-interactive text transformations:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">sed 's/foo/bar/g' file</code> — Replaces every occurrence of <code class="text-slate-200">foo</code> with <code class="text-slate-200">bar</code> and prints to stdout.</li>
+            <li><code class="text-amber-300">sed -i 's/foo/bar/g' file</code> — Modifies the file in-place.</li>
+          </ul>
+        `,
+        mission: `
+          <p>In <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects/app.conf</code>, <code class="font-mono bg-slate-100 px-1 rounded">debug=true</code> is enabled.</p>
+          <p>Use <code class="font-mono bg-slate-100 px-1 rounded">sed</code> to replace <code class="font-mono bg-slate-100 px-1 rounded">debug=true</code> with <code class="font-mono bg-slate-100 px-1 rounded">debug=false</code> and save the updated configuration to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects/app.prod.conf</code>.</p>
+        `,
+        hint: "Run: sed 's/debug=true/debug=false/g' /home/student/projects/app.conf > /home/student/projects/app.prod.conf",
+        solution: "sed 's/debug=true/debug=false/g' /home/student/projects/app.conf > /home/student/projects/app.prod.conf",
+        verify: (state) => {
+          const res = resolveNode('/home/student/projects/app.prod.conf');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/projects/app.prod.conf does not exist.' };
+          if (!res.node.content.includes('debug=false') || res.node.content.includes('debug=true')) {
+            return { ok: false, msg: 'app.prod.conf must have debug=false instead of debug=true.' };
+          }
+          return { ok: true, msg: 'Verified! Production config created with debug=false.' };
+        }
+      },
+      {
+        id: 't-103-9',
+        objective: 'Obj 103.2',
+        cmdFocus: 'awk -F',
+        title: 'Structured Field Processing with awk',
+        subtitle: 'Parse CSV data using awk custom field separators.',
+        xp: 65,
+        theory: `
+          <p><code class="text-emerald-400">awk</code> excels at column-oriented reporting and pattern matching:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">awk -F, '{print $1, $2}' servers.csv</code> — Sets comma as delimiter and prints columns 1 and 2.</li>
+            <li><code class="text-amber-300">awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd</code> — Filters rows where UID &ge; 1000.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Using <code class="font-mono bg-slate-100 px-1 rounded">awk</code> with a comma delimiter (<code class="font-mono">-F,</code>), print the 1st column (hostname) and 2nd column (ip) of <code class="font-mono bg-slate-100 px-1 rounded">/home/student/servers.csv</code> and redirect the output to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/hosts_map.txt</code>.</p>
+        `,
+        hint: "Run: awk -F, '{print $1, $2}' /home/student/servers.csv > /home/student/hosts_map.txt",
+        solution: "awk -F, '{print $1, $2}' /home/student/servers.csv > /home/student/hosts_map.txt",
+        verify: (state) => {
+          const res = resolveNode('/home/student/hosts_map.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/hosts_map.txt not found.' };
+          if (!res.node.content.includes('web-01 10.0.1.10') || !res.node.content.includes('db-02 10.0.1.21')) {
+            return { ok: false, msg: 'hosts_map.txt should contain hostname and IP pairs like "web-01 10.0.1.10".' };
+          }
+          return { ok: true, msg: 'Verified! awk extracted hostname and IP columns accurately.' };
+        }
+      },
+      {
+        id: 't-103-10',
+        objective: 'Obj 103.4',
+        cmdFocus: 'wc -l',
+        title: 'Count Lines, Words, and Bytes with wc',
+        subtitle: 'Measure log volume by piping grep or cat into wc -l.',
+        xp: 45,
+        theory: `
+          <p><code class="text-emerald-400">wc</code> (Word Count) counts lines, words, and characters/bytes:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">wc -l file</code> — Prints only the newline count.</li>
+            <li><code class="text-amber-300">wc -w file</code> — Prints the word count.</li>
+            <li><code class="text-amber-300">wc -c file</code> — Prints the byte count.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Count the exact number of lines in <code class="font-mono bg-slate-100 px-1 rounded">/var/log/syslog</code> using <code class="font-mono bg-slate-100 px-1 rounded">wc -l</code> and write the numeric count to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/syslog_count.txt</code>.</p>
+        `,
+        hint: 'Use input redirection or pipe so only the number is printed: wc -l < /var/log/syslog > /home/student/syslog_count.txt (or cat /var/log/syslog | wc -l > /home/student/syslog_count.txt).',
+        solution: 'cat /var/log/syslog | wc -l > /home/student/syslog_count.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/syslog_count.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/syslog_count.txt not found.' };
+          if (!res.node.content.trim().startsWith('8')) {
+            return { ok: false, msg: `Expected line count 8 in syslog_count.txt, got "${res.node.content.trim()}".` };
+          }
+          return { ok: true, msg: 'Verified! syslog has 8 lines.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-103-proc',
+    code: '103.5 - 103.6',
+    title: 'Topic 103C: Process Management & Execution Priorities',
+    tasks: [
+      {
+        id: 't-103-11',
+        objective: 'Obj 103.5',
+        cmdFocus: 'ps aux / kill -9',
+        title: 'Identify & Terminate a Runaway Process',
+        subtitle: 'Inspect CPU-hogging processes with ps aux and send SIGKILL/SIGTERM.',
+        xp: 55,
+        theory: `
+          <p>Managing active processes is a core LPIC-1 skill:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">ps aux</code> — Lists all running processes with PID, %CPU, %MEM, STAT, and COMMAND.</li>
+            <li><code class="text-amber-300">kill &lt;PID&gt;</code> — Sends <code class="text-slate-200">SIGTERM (15)</code> (graceful termination).</li>
+            <li><code class="text-amber-300">kill -9 &lt;PID&gt;</code> — Sends <code class="text-slate-200">SIGKILL (9)</code> (immediate kernel-enforced termination).</li>
+          </ul>
+        `,
+        mission: `
+          <p>A runaway Python script (<code class="font-mono bg-slate-100 px-1 rounded">runaway_worker.py</code>) is consuming ~78% CPU.</p>
+          <p>1. Find its PID using <code class="font-mono bg-slate-100 px-1 rounded">ps aux</code>.</p>
+          <p>2. Terminate the process using <code class="font-mono bg-slate-100 px-1 rounded">kill</code>.</p>
+        `,
+        hint: 'Run "ps aux" to see that runaway_worker.py has PID 2410, then run "kill -9 2410" (or "kill 2410").',
+        solution: 'kill -9 2410',
+        verify: (state) => {
+          const stillAlive = state.processes.some(p => p.cmd.includes('runaway_worker.py'));
+          if (stillAlive) return { ok: false, msg: 'runaway_worker.py (PID 2410) is still running! Terminate it with kill.' };
+          return { ok: true, msg: 'Verified! Runaway process PID 2410 has been terminated.' };
+        }
+      },
+      {
+        id: 't-103-12',
+        objective: 'Obj 103.6',
+        cmdFocus: 'renice',
+        title: 'Adjust Process Scheduling Priority with renice',
+        subtitle: 'Modify the nice value (NI) of a running background process.',
+        xp: 55,
+        theory: `
+          <p>Linux process scheduling priorities (niceness) range from <strong>-20</strong> (highest priority) to <strong>+19</strong> (lowest priority), defaulting to <strong>0</strong>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">nice -n 10 &lt;command&gt;</code> — Launches a new process with a nice value of +10.</li>
+            <li><code class="text-amber-300">renice -n 15 -p &lt;PID&gt;</code> — Alters the nice value of an already running PID.</li>
+          </ul>
+        `,
+        mission: `
+          <p>The background <code class="font-mono bg-slate-100 px-1 rounded">rsync</code> process (PID <code class="font-mono bg-slate-100 px-1 rounded">2588</code>) currently has a nice value of <code class="font-mono bg-slate-100 px-1 rounded">5</code>.</p>
+          <p>Lower its CPU priority by setting its nice value to <code class="font-mono bg-slate-100 px-1 rounded">15</code> using <code class="font-mono bg-slate-100 px-1 rounded">renice</code>.</p>
+        `,
+        hint: 'Syntax: renice -n 15 -p 2588 (or renice 15 2588).',
+        solution: 'renice -n 15 -p 2588',
+        verify: (state) => {
+          const proc = state.processes.find(p => p.pid === 2588);
+          if (!proc) return { ok: false, msg: 'Process 2588 was terminated instead of reniced! Reset VM if needed.' };
+          if (proc.ni !== 15) return { ok: false, msg: `PID 2588 nice value is currently ${proc.ni}, expected 15.` };
+          return { ok: true, msg: 'Verified! PID 2588 priority adjusted to NI=15.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-104-storage',
+    code: '104.1 - 104.3',
+    title: 'Topic 104A: Disk Space, Partitions & Mounting',
+    tasks: [
+      {
+        id: 't-104-1',
+        objective: 'Obj 104.2',
+        cmdFocus: 'df -h / du -sh',
+        title: 'Analyze Filesystem Disk Space & Directory Usage',
+        subtitle: 'Check free filesystem blocks with df -h and directory sizes with du -sh.',
+        xp: 45,
+        theory: `
+          <p>LPIC-1 Topic 104.2 tests disk usage monitoring:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">df -h</code> — Displays free and used disk space on all mounted filesystems in human-readable format.</li>
+            <li><code class="text-amber-300">df -i</code> — Displays inode usage (a filesystem can run out of inodes even with free GBs!).</li>
+            <li><code class="text-amber-300">du -sh &lt;dir&gt;</code> — Summarizes total disk usage of a directory.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Save the human-readable filesystem disk usage report (<code class="font-mono bg-slate-100 px-1 rounded">df -h</code>) into <code class="font-mono bg-slate-100 px-1 rounded">/home/student/disk_report.txt</code>.</p>
+        `,
+        hint: 'Run: df -h > /home/student/disk_report.txt',
+        solution: 'df -h > /home/student/disk_report.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/disk_report.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/disk_report.txt not found.' };
+          if (!res.node.content.includes('/dev/sda1') || !res.node.content.includes('Avail')) {
+            return { ok: false, msg: 'disk_report.txt does not contain df -h output.' };
+          }
+          return { ok: true, msg: 'Verified! Filesystem capacity report saved.' };
+        }
+      },
+      {
+        id: 't-104-2',
+        objective: 'Obj 104.3',
+        cmdFocus: 'mount / /etc/fstab',
+        title: 'Mount a Block Device Partition',
+        subtitle: 'Manually mount /dev/sdb1 onto /mnt/data.',
+        xp: 55,
+        theory: `
+          <p>Attaching filesystems to the Linux directory tree is governed by <code class="text-emerald-400">mount</code> and <code class="text-emerald-400">/etc/fstab</code>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">mount /dev/sdb1 /mnt/data</code> — Mounts partition <code class="text-slate-200">/dev/sdb1</code> at mountpoint <code class="text-slate-200">/mnt/data</code>.</li>
+            <li><code class="text-amber-300">umount /mnt/data</code> — Unmounts the filesystem cleanly.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Notice in <code class="font-mono bg-slate-100 px-1 rounded">/etc/fstab</code> that <code class="font-mono bg-slate-100 px-1 rounded">/dev/sdb1</code> is configured for <code class="font-mono bg-slate-100 px-1 rounded">/mnt/data</code> with <code class="font-mono">noauto</code>.</p>
+          <p>Mount <code class="font-mono bg-slate-100 px-1 rounded">/dev/sdb1</code> onto <code class="font-mono bg-slate-100 px-1 rounded">/mnt/data</code> now.</p>
+        `,
+        hint: 'Run: mount /dev/sdb1 /mnt/data',
+        solution: 'mount /dev/sdb1 /mnt/data',
+        verify: (state) => {
+          const mounted = state.mounts.some(m => m.device === '/dev/sdb1' && m.mountpoint === '/mnt/data');
+          if (!mounted) return { ok: false, msg: '/dev/sdb1 is not mounted on /mnt/data yet.' };
+          return { ok: true, msg: 'Verified! /dev/sdb1 is now mounted on /mnt/data.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-104-perms',
+    code: '104.5 - 104.7',
+    title: 'Topic 104B: File Permissions, Ownership & Links',
+    tasks: [
+      {
+        id: 't-104-3',
+        objective: 'Obj 104.5',
+        cmdFocus: 'chmod',
+        title: 'Set Octal & Executable Permissions with chmod',
+        subtitle: 'Make shell scripts executable and harden sensitive key files.',
+        xp: 55,
+        theory: `
+          <p>Linux permission bits: <strong>Read (4)</strong>, <strong>Write (2)</strong>, <strong>Execute (1)</strong> across User (u), Group (g), and Others (o):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">chmod 755 script.sh</code> — Owner: rwx (7), Group: r-x (5), Others: r-x (5).</li>
+            <li><code class="text-amber-300">chmod 600 secret.key</code> — Owner: rw- (6), Group: --- (0), Others: --- (0).</li>
+            <li><code class="text-amber-300">chmod u+x script.sh</code> — Adds execute permission for owner symbolically.</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. Make <code class="font-mono bg-slate-100 px-1 rounded">/home/student/deploy.sh</code> executable with mode <code class="font-mono bg-slate-100 px-1 rounded">755</code>.</p>
+          <p>2. Restrict <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects/secret.key</code> so only the owner can read/write it (mode <code class="font-mono bg-slate-100 px-1 rounded">600</code>).</p>
+        `,
+        hint: 'Run "chmod 755 /home/student/deploy.sh" and "chmod 600 /home/student/projects/secret.key".',
+        solution: 'chmod 755 /home/student/deploy.sh && chmod 600 /home/student/projects/secret.key',
+        verify: (state) => {
+          const s = resolveNode('/home/student/deploy.sh');
+          const k = resolveNode('/home/student/projects/secret.key');
+          if (!s || (s.node.mode & 0o777) !== 0o755) return { ok: false, msg: 'deploy.sh permissions must be 755 (rwxr-xr-x).' };
+          if (!k || (k.node.mode & 0o777) !== 0o600) return { ok: false, msg: 'secret.key permissions must be 600 (rw-------).' };
+          return { ok: true, msg: 'Verified! deploy.sh is 755 and secret.key is secured at 600.' };
+        }
+      },
+      {
+        id: 't-104-4',
+        objective: 'Obj 104.5',
+        cmdFocus: 'chown',
+        title: 'Change File User and Group Ownership with chown',
+        subtitle: 'Assign proper web server ownership to /var/www/html/index.html.',
+        xp: 50,
+        theory: `
+          <p><code class="text-emerald-400">chown</code> updates user and/or group ownership:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">chown user:group file</code> — Changes both owner and group simultaneously.</li>
+            <li><code class="text-amber-300">chown :group file</code> or <code class="text-amber-300">chgrp group file</code> — Changes only the group.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Change the ownership of <code class="font-mono bg-slate-100 px-1 rounded">/home/student/projects/app.conf</code> to user <code class="font-mono bg-slate-100 px-1 rounded">webdev</code> and group <code class="font-mono bg-slate-100 px-1 rounded">developers</code>.</p>
+        `,
+        hint: 'Syntax: chown webdev:developers /home/student/projects/app.conf',
+        solution: 'chown webdev:developers /home/student/projects/app.conf',
+        verify: (state) => {
+          const res = resolveNode('/home/student/projects/app.conf');
+          if (!res) return { ok: false, msg: 'app.conf not found.' };
+          if (res.node.owner !== 'webdev' || res.node.group !== 'developers') {
+            return { ok: false, msg: `Current ownership is ${res.node.owner}:${res.node.group}. Expected webdev:developers.` };
+          }
+          return { ok: true, msg: 'Verified! app.conf is now owned by webdev:developers.' };
+        }
+      },
+      {
+        id: 't-104-5',
+        objective: 'Obj 104.6',
+        cmdFocus: 'ln -s / ln',
+        title: 'Create Hard Links and Symbolic (Soft) Links',
+        subtitle: 'Understand inode sharing (hard links) vs path pointers (symlinks).',
+        xp: 65,
+        theory: `
+          <p>LPIC-1 Objective 104.6 contrasts hard and symbolic links:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Hard link</strong> (<code class="text-amber-300">ln target linkname</code>): Shares the <em>exact same inode</em>; cannot span across different filesystems or link directories.</li>
+            <li><strong>Symbolic link</strong> (<code class="text-amber-300">ln -s target linkname</code>): Has its own inode and stores a path pointer; can span filesystems and link directories.</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. Create a <strong>symbolic link</strong> named <code class="font-mono bg-slate-100 px-1 rounded">/home/student/syslog.link</code> pointing to <code class="font-mono bg-slate-100 px-1 rounded">/var/log/syslog</code>.</p>
+          <p>2. Create a <strong>hard link</strong> named <code class="font-mono bg-slate-100 px-1 rounded">/home/student/notes.hard</code> pointing to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/notes.txt</code>.</p>
+        `,
+        hint: 'Run "ln -s /var/log/syslog /home/student/syslog.link" and "ln /home/student/notes.txt /home/student/notes.hard". Check with ls -li!',
+        solution: 'ln -s /var/log/syslog /home/student/syslog.link && ln /home/student/notes.txt /home/student/notes.hard',
+        verify: (state) => {
+          const sym = resolveNode('/home/student/syslog.link', false);
+          if (!sym || sym.node.type !== 'symlink' || sym.node.target !== '/var/log/syslog') {
+            return { ok: false, msg: '/home/student/syslog.link must be a symlink pointing to /var/log/syslog.' };
+          }
+          const orig = resolveNode('/home/student/notes.txt', false);
+          const hard = resolveNode('/home/student/notes.hard', false);
+          if (!hard || hard.node.type !== 'file' || hard.node.inode !== orig.node.inode) {
+            return { ok: false, msg: '/home/student/notes.hard must be a hard link sharing notes.txt inode.' };
+          }
+          return { ok: true, msg: `Verified! Symlink created & hard link shares inode #${orig.node.inode}.` };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-107-admin',
+    code: '107.1 - 107.2',
+    title: 'Topic 107: User/Group Administration & Cron Automation',
+    tasks: [
+      {
+        id: 't-107-1',
+        objective: 'Obj 107.1',
+        cmdFocus: 'groupadd / useradd / usermod',
+        title: 'Provision System Users & Supplementary Groups',
+        subtitle: 'Create a new group and user account with home directory and bash shell.',
+        xp: 65,
+        theory: `
+          <p>User account lifecycle commands modify <code class="text-emerald-400">/etc/passwd</code>, <code class="text-emerald-400">/etc/shadow</code>, and <code class="text-emerald-400">/etc/group</code>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">groupadd devops</code> — Creates a new group entry in <code class="text-slate-200">/etc/group</code>.</li>
+            <li><code class="text-amber-300">useradd -m -s /bin/bash -G devops alice</code> — Creates user <code class="text-slate-200">alice</code> with home directory (<code class="text-slate-200">-m</code>), shell (<code class="text-slate-200">-s</code>), and supplementary group (<code class="text-slate-200">-G</code>).</li>
+            <li><code class="text-amber-300">usermod -aG sudo alice</code> — Appends (<code class="text-slate-200">-aG</code>) a supplementary group without overwriting existing ones!</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. Create a new group named <code class="font-mono bg-slate-100 px-1 rounded">devops</code>.</p>
+          <p>2. Create a new user named <code class="font-mono bg-slate-100 px-1 rounded">alice</code> with a home directory (<code class="font-mono">-m</code>), login shell <code class="font-mono">/bin/bash</code> (<code class="font-mono">-s</code>), and supplementary group <code class="font-mono">devops</code> (<code class="font-mono">-G</code>).</p>
+        `,
+        hint: 'Run "groupadd devops" followed by "useradd -m -s /bin/bash -G devops alice". Verify with "id alice".',
+        solution: 'groupadd devops && useradd -m -s /bin/bash -G devops alice',
+        verify: (state) => {
+          const passwd = resolveNode('/etc/passwd').node.content;
+          const group = resolveNode('/etc/group').node.content;
+          if (!group.includes('devops:')) return { ok: false, msg: 'Group "devops" does not exist in /etc/group.' };
+          const aliceLine = passwd.split('\n').find(l => l.startsWith('alice:'));
+          if (!aliceLine) return { ok: false, msg: 'User "alice" does not exist in /etc/passwd.' };
+          if (!aliceLine.includes('/bin/bash')) return { ok: false, msg: 'User "alice" does not have /bin/bash as login shell.' };
+          const devopsLine = group.split('\n').find(l => l.startsWith('devops:'));
+          if (!devopsLine || !devopsLine.includes('alice')) return { ok: false, msg: 'User "alice" is not a member of group "devops".' };
+          return { ok: true, msg: 'Verified! Group devops and user alice properly provisioned.' };
+        }
+      },
+      {
+        id: 't-107-2',
+        objective: 'Obj 107.2',
+        cmdFocus: 'crontab',
+        title: 'Schedule Recurring Jobs with Crontab',
+        subtitle: 'Configure a scheduled cron job using the 5-field cron time syntax.',
+        xp: 60,
+        theory: `
+          <p>Cron schedules recurring tasks using 5 time fields: <code class="text-amber-300">MIN HOUR DOM MON DOW COMMAND</code></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">30 2 * * * /opt/scripts/backup.sh</code> — Runs daily at 02:30 AM.</li>
+            <li><code class="text-amber-300">*/15 * * * * /usr/bin/check.sh</code> — Runs every 15 minutes.</li>
+            <li><code class="text-amber-300">crontab -l</code> — Lists current user's crontab entries.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Schedule <code class="font-mono bg-slate-100 px-1 rounded">/opt/scripts/backup.sh</code> to run every day at <strong>03:15 AM</strong> in your user crontab.</p>
+          <p class="text-xs text-slate-500">(Tip: In this terminal you can load a crontab via <code class="font-mono">echo "15 3 * * * /opt/scripts/backup.sh" | crontab -</code> or <code class="font-mono">crontab -e "15 3 * * * /opt/scripts/backup.sh"</code>)</p>
+        `,
+        hint: 'Run: echo "15 3 * * * /opt/scripts/backup.sh" | crontab - and verify with crontab -l',
+        solution: 'echo "15 3 * * * /opt/scripts/backup.sh" | crontab -',
+        verify: (state) => {
+          const lines = state.userCrontab.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+          const match = lines.some(l => /^15\s+3\s+\*\s+\*\s+\*\s+\/opt\/scripts\/backup\.sh/.test(l));
+          if (!match) return { ok: false, msg: 'Crontab does not contain "15 3 * * * /opt/scripts/backup.sh". Check with crontab -l.' };
+          return { ok: true, msg: 'Verified! Daily 03:15 AM cron job active in user crontab.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-109-net',
+    code: '109.1 - 109.4',
+    title: 'Topic 109: Networking Fundamentals, Sockets & DNS',
+    tasks: [
+      {
+        id: 't-109-1',
+        objective: 'Obj 109.2',
+        cmdFocus: 'ip addr / ip route',
+        title: 'Inspect Network Interfaces & Kernel Routing Table',
+        subtitle: 'Use modern iproute2 commands (ip a, ip r) to inspect IP config and gateway.',
+        xp: 50,
+        theory: `
+          <p>LPIC-1 102-500 emphasizes modern <strong>iproute2</strong> utilities over legacy <code class="text-slate-400">net-tools</code>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">ip addr show</code> (or <code class="text-amber-300">ip a</code>) — Displays IPv4/IPv6 addresses and MAC addresses.</li>
+            <li><code class="text-amber-300">ip route show</code> (or <code class="text-amber-300">ip r</code>) — Displays kernel routing table and default gateway.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Inspect the system routing table with <code class="font-mono bg-slate-100 px-1 rounded">ip route</code> and save the output to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/routes.txt</code>.</p>
+        `,
+        hint: 'Run: ip route > /home/student/routes.txt',
+        solution: 'ip route > /home/student/routes.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/routes.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/routes.txt not found.' };
+          if (!res.node.content.includes('default via 192.168.1.1')) {
+            return { ok: false, msg: 'routes.txt does not contain the kernel routing table from ip route.' };
+          }
+          return { ok: true, msg: 'Verified! Kernel routing table captured in routes.txt.' };
+        }
+      },
+      {
+        id: 't-109-2',
+        objective: 'Obj 109.3',
+        cmdFocus: 'ss -tuln',
+        title: 'Audit Listening TCP/UDP Ports with ss',
+        subtitle: 'Identify active network daemons and open sockets using ss.',
+        xp: 55,
+        theory: `
+          <p><code class="text-emerald-400">ss</code> (Socket Statistics) inspects active network sockets far faster than <code class="text-slate-400">netstat</code>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">ss -tuln</code> — Shows <strong>T</strong>CP, <strong>U</strong>DP, <strong>L</strong>istening sockets with <strong>N</strong>umeric ports.</li>
+            <li><code class="text-amber-300">ss -tulpn</code> — Also displays the owning <strong>P</strong>rocess name and PID.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Run <code class="font-mono bg-slate-100 px-1 rounded">ss -tuln</code> to inspect all listening TCP/UDP ports and redirect the output to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/open_ports.txt</code>.</p>
+        `,
+        hint: 'Run: ss -tuln > /home/student/open_ports.txt',
+        solution: 'ss -tuln > /home/student/open_ports.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/open_ports.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/open_ports.txt not found.' };
+          if (!res.node.content.includes('0.0.0.0:22')) {
+            return { ok: false, msg: 'open_ports.txt does not show listening socket output from ss -tuln.' };
+          }
+          return { ok: true, msg: 'Verified! Listening socket audit saved to open_ports.txt.' };
+        }
+      },
+      {
+        id: 't-109-3',
+        objective: 'Obj 109.4',
+        cmdFocus: 'dig / /etc/resolv.conf',
+        title: 'DNS Query Diagnostics with dig',
+        subtitle: 'Perform DNS A-record lookups and inspect resolver configuration.',
+        xp: 55,
+        theory: `
+          <p>Client-side DNS resolution relies on <code class="text-emerald-400">/etc/nsswitch.conf</code>, <code class="text-emerald-400">/etc/hosts</code>, and <code class="text-emerald-400">/etc/resolv.conf</code>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">dig example.com</code> — Queries DNS servers and prints full Answer, Authority, and Additional sections.</li>
+            <li><code class="text-amber-300">dig +short example.com</code> — Returns only the resolved IP address.</li>
+            <li><code class="text-amber-300">host example.com</code> / <code class="text-amber-300">nslookup example.com</code> — Alternative DNS lookup tools.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Perform a DNS query for <code class="font-mono bg-slate-100 px-1 rounded">hornbillmyanmar.org</code> using <code class="font-mono bg-slate-100 px-1 rounded">dig</code> and save the query output to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/dns_lookup.txt</code>.</p>
+        `,
+        hint: 'Run: dig hornbillmyanmar.org > /home/student/dns_lookup.txt',
+        solution: 'dig hornbillmyanmar.org > /home/student/dns_lookup.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/dns_lookup.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/dns_lookup.txt not found.' };
+          if (!res.node.content.includes('hornbillmyanmar.org') || !res.node.content.includes('ANSWER SECTION')) {
+            return { ok: false, msg: 'dns_lookup.txt should contain the dig lookup output for hornbillmyanmar.org.' };
+          }
+          return { ok: true, msg: 'Verified! DNS lookup output saved to dns_lookup.txt.' };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mod-110-sec',
+    code: '110.1 - 110.3',
+    title: 'Topic 110: System Security & SSH Hardening',
+    tasks: [
+      {
+        id: 't-110-1',
+        objective: 'Obj 110.3',
+        cmdFocus: 'sed / sshd_config',
+        title: 'Harden OpenSSH Server Configuration',
+        subtitle: 'Disable direct root SSH login in /etc/ssh/sshd_config.',
+        xp: 75,
+        theory: `
+          <p>Securing OpenSSH (<code class="text-emerald-400">/etc/ssh/sshd_config</code>) is a high-frequency LPIC-1 102-500 security objective:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">PermitRootLogin no</code> — Prevents attackers from brute-forcing the root account directly over SSH.</li>
+            <li><code class="text-amber-300">PasswordAuthentication no</code> — Enforces SSH key-pair authentication.</li>
+            <li>After editing <code class="text-slate-200">sshd_config</code>, always reload or restart <code class="text-amber-300">sshd</code>.</li>
+          </ul>
+        `,
+        mission: `
+          <p>1. In <code class="font-mono bg-slate-100 px-1 rounded">/etc/ssh/sshd_config</code>, change <code class="font-mono bg-slate-100 px-1 rounded">PermitRootLogin yes</code> to <code class="font-mono bg-slate-100 px-1 rounded">PermitRootLogin no</code>.</p>
+          <p>2. Restart the <code class="font-mono bg-slate-100 px-1 rounded">sshd</code> service using <code class="font-mono bg-slate-100 px-1 rounded">systemctl</code>.</p>
+        `,
+        hint: "Use sed in-place: sed -i 's/PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config && systemctl restart sshd",
+        solution: "sed -i 's/PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config && systemctl restart sshd",
+        verify: (state) => {
+          const cfg = resolveNode('/etc/ssh/sshd_config').node.content;
+          if (!cfg.includes('PermitRootLogin no') || cfg.includes('PermitRootLogin yes')) {
+            return { ok: false, msg: '/etc/ssh/sshd_config still has PermitRootLogin yes.' };
+          }
+          const restarted = state.executedCommands.some(c => c.includes('systemctl') && (c.includes('restart sshd') || c.includes('reload sshd')));
+          if (!restarted) {
+            return { ok: false, msg: 'sshd_config updated, now run: systemctl restart sshd' };
+          }
+          return { ok: true, msg: 'Verified! SSH root login disabled and sshd service restarted.' };
+        }
+      },
+      {
+        id: 't-110-2',
+        objective: 'Obj 110.1',
+        cmdFocus: 'find -perm /4000',
+        title: 'Audit SUID Binaries on the System',
+        subtitle: 'Locate binaries with the Set-User-ID (SUID) special permission bit.',
+        xp: 75,
+        theory: `
+          <p>Special permission bits can pose privilege escalation risks if misconfigured:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>SUID (4000)</strong>: Executes with the privileges of the file's <em>owner</em> (often root).</li>
+            <li><strong>SGID (2000)</strong>: Executes with the file's group, or enforces group inheritance on directories.</li>
+            <li><strong>Sticky Bit (1000)</strong>: Prevents users from deleting others' files in shared directories like <code class="text-slate-200">/tmp</code>.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Create a sticky-bit shared collaboration directory at <code class="font-mono bg-slate-100 px-1 rounded">/tmp/shared_team</code> with mode <code class="font-mono bg-slate-100 px-1 rounded">1777</code> (<code class="font-mono">rwxrwxrwt</code>).</p>
+        `,
+        hint: 'Run: mkdir /tmp/shared_team && chmod 1777 /tmp/shared_team',
+        solution: 'mkdir /tmp/shared_team && chmod 1777 /tmp/shared_team',
+        verify: (state) => {
+          const res = resolveNode('/tmp/shared_team');
+          if (!res || res.node.type !== 'dir') return { ok: false, msg: '/tmp/shared_team directory does not exist.' };
+          if ((res.node.mode & 0o7777) !== 0o1777) {
+            return { ok: false, msg: `Directory permissions are ${(res.node.mode & 0o7777).toString(8)}, expected 1777.` };
+          }
+          return { ok: true, msg: 'Verified! /tmp/shared_team created with Sticky Bit (1777 / rwxrwxrwt).' };
+        }
+      },
+      {
+        id: 't-103-13',
+        objective: 'Obj 103.8',
+        cmdFocus: 'head / tail',
+        title: 'Inspect Beginning and End of Files with head & tail',
+        subtitle: 'Slice specific line ranges from logs using head and tail.',
+        xp: 45,
+        theory: `
+          <p><code class="text-emerald-400">head</code> and <code class="text-emerald-400">tail</code> inspect the top or bottom of text streams (defaulting to 10 lines):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">head -n 3 /etc/passwd</code> — Displays the first 3 lines.</li>
+            <li><code class="text-amber-300">tail -n 2 /var/log/syslog</code> — Displays the last 2 lines.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Extract the <strong>last 2 lines</strong> of <code class="font-mono bg-slate-100 px-1 rounded">/var/log/syslog</code> and save them to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/recent_syslog.txt</code>.</p>
+        `,
+        hint: 'Run: tail -n 2 /var/log/syslog > /home/student/recent_syslog.txt',
+        solution: 'tail -n 2 /var/log/syslog > /home/student/recent_syslog.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/recent_syslog.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/recent_syslog.txt not found.' };
+          const lines = res.node.content.trim().split('\n').filter(Boolean);
+          if (lines.length !== 2 || !lines[1].includes('worker_connections are not enough')) {
+            return { ok: false, msg: 'recent_syslog.txt should contain the exact last 2 lines of /var/log/syslog.' };
+          }
+          return { ok: true, msg: 'Verified! Last 2 lines of syslog captured.' };
+        }
+      },
+      {
+        id: 't-103-14',
+        objective: 'Obj 103.2',
+        cmdFocus: 'tr',
+        title: 'Translate Characters with tr',
+        subtitle: 'Convert lowercase text to uppercase using tr character sets.',
+        xp: 50,
+        theory: `
+          <p><code class="text-emerald-400">tr</code> translates or deletes characters from standard input (note: <code class="text-emerald-400">tr</code> reads from <em>stdin</em>, not a filename argument!):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">tr 'a-z' 'A-Z' &lt; input.txt</code> — Converts all lowercase letters to uppercase.</li>
+            <li><code class="text-amber-300">tr -d ':' &lt; input.txt</code> — Deletes all colons from the stream.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Convert the contents of <code class="font-mono bg-slate-100 px-1 rounded">/home/student/notes.txt</code> to ALL UPPERCASE using <code class="font-mono bg-slate-100 px-1 rounded">tr</code> and save the result to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/NOTES_UPPER.txt</code>.</p>
+        `,
+        hint: "Use stdin redirection or pipe: tr 'a-z' 'A-Z' < /home/student/notes.txt > /home/student/NOTES_UPPER.txt",
+        solution: "tr 'a-z' 'A-Z' < /home/student/notes.txt > /home/student/NOTES_UPPER.txt",
+        verify: (state) => {
+          const res = resolveNode('/home/student/NOTES_UPPER.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/NOTES_UPPER.txt not found.' };
+          if (!res.node.content.includes('LPIC-1 STUDY NOTES:') || /[a-z]/.test(res.node.content)) {
+            return { ok: false, msg: 'NOTES_UPPER.txt must contain notes.txt converted to uppercase.' };
+          }
+          return { ok: true, msg: 'Verified! tr translated notes.txt to uppercase.' };
+        }
+      },
+      {
+        id: 't-101-4',
+        objective: 'Obj 101.2',
+        cmdFocus: 'dmesg / /proc/meminfo',
+        title: 'Inspect Kernel Memory Info via /proc',
+        subtitle: 'Query virtual kernel interfaces in /proc/meminfo.',
+        xp: 45,
+        theory: `
+          <p>The <code class="text-emerald-400">/proc</code> pseudo-filesystem exposes live kernel data structures as readable text files:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">/proc/cpuinfo</code> — Processor vendor, model, cores, and flags.</li>
+            <li><code class="text-amber-300">/proc/meminfo</code> — Detailed RAM and swap statistics.</li>
+            <li><code class="text-amber-300">/proc/version</code> — Exact Linux kernel build string.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Extract the <code class="font-mono bg-slate-100 px-1 rounded">MemTotal</code> line from <code class="font-mono bg-slate-100 px-1 rounded">/proc/meminfo</code> and save it to <code class="font-mono bg-slate-100 px-1 rounded">/home/student/memtotal.txt</code>.</p>
+        `,
+        hint: 'Run: grep MemTotal /proc/meminfo > /home/student/memtotal.txt',
+        solution: 'grep MemTotal /proc/meminfo > /home/student/memtotal.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/memtotal.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/memtotal.txt not found.' };
+          if (!res.node.content.trim().startsWith('MemTotal:')) {
+            return { ok: false, msg: 'memtotal.txt must contain the MemTotal line from /proc/meminfo.' };
+          }
+          return { ok: true, msg: 'Verified! MemTotal extracted from /proc/meminfo.' };
+        }
+      },
+      {
+        id: 't-104-6',
+        objective: 'Obj 104.7',
+        cmdFocus: 'which / whereis',
+        title: 'Locate Executable Binaries in $PATH',
+        subtitle: 'Find full binary paths using which and whereis.',
+        xp: 40,
+        theory: `
+          <p>LPIC-1 Objective 104.7 covers finding system commands and FHS locations:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">which &lt;cmd&gt;</code> — Searches directories listed in <code class="text-slate-200">$PATH</code> for the executable.</li>
+            <li><code class="text-amber-300">whereis &lt;cmd&gt;</code> — Locates the binary, source, and manual page files.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Use <code class="font-mono bg-slate-100 px-1 rounded">which bash</code> and save its path output into <code class="font-mono bg-slate-100 px-1 rounded">/home/student/bash_path.txt</code>.</p>
+        `,
+        hint: 'Run: which bash > /home/student/bash_path.txt',
+        solution: 'which bash > /home/student/bash_path.txt',
+        verify: (state) => {
+          const res = resolveNode('/home/student/bash_path.txt');
+          if (!res || res.node.type !== 'file') return { ok: false, msg: '/home/student/bash_path.txt not found.' };
+          if (res.node.content.trim() !== '/bin/bash') {
+            return { ok: false, msg: `Expected "/bin/bash", found "${res.node.content.trim()}".` };
+          }
+          return { ok: true, msg: 'Verified! /bin/bash resolved via $PATH.' };
+        }
+      },
+      {
+        id: 't-103-15',
+        objective: 'Obj 103.3',
+        cmdFocus: 'rm -rf',
+        title: 'Clean Up Temporary Stale Files',
+        subtitle: 'Remove temporary files safely using rm.',
+        xp: 40,
+        theory: `
+          <p><code class="text-emerald-400">rm</code> unlinks files and directories:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code class="text-amber-300">rm file</code> — Removes a single file.</li>
+            <li><code class="text-amber-300">rm -r dir</code> — Recursively removes a directory and its contents.</li>
+            <li><code class="text-amber-300">rmdir dir</code> — Removes only <em>empty</em> directories.</li>
+          </ul>
+        `,
+        mission: `
+          <p>Remove the stale temporary file <code class="font-mono bg-slate-100 px-1 rounded">/tmp/old_cache.tmp</code> from the system.</p>
+        `,
+        hint: 'Run: rm /tmp/old_cache.tmp',
+        solution: 'rm /tmp/old_cache.tmp',
+        verify: (state) => {
+          const res = resolveNode('/tmp/old_cache.tmp');
+          if (res) return { ok: false, msg: '/tmp/old_cache.tmp still exists! Remove it with rm.' };
+          return { ok: true, msg: 'Verified! /tmp/old_cache.tmp cleanly removed.' };
+        }
+      },
+      {
+        id: 't-109-4',
+        objective: 'Obj 109.1',
+        cmdFocus: '/etc/hosts',
+        title: 'Configure Local Static Host Resolution',
+        subtitle: 'Append a static host entry to /etc/hosts.',
+        xp: 55,
+        theory: `
+          <p><code class="text-emerald-400">/etc/hosts</code> maps IP addresses to hostnames locally before (or instead of) querying DNS servers, controlled by <code class="text-emerald-400">/etc/nsswitch.conf</code> (<code class="text-slate-200">hosts: files dns</code>).</p>
+        `,
+        mission: `
+          <p>Append the static host mapping <code class="font-mono bg-slate-100 px-1 rounded">10.10.20.99 cache-node.internal</code> to <code class="font-mono bg-slate-100 px-1 rounded">/etc/hosts</code> using <code class="font-mono">&gt;&gt;</code>.</p>
+        `,
+        hint: 'Use append redirection (>>): echo "10.10.20.99 cache-node.internal" >> /etc/hosts',
+        solution: 'echo "10.10.20.99 cache-node.internal" >> /etc/hosts',
+        verify: (state) => {
+          const hosts = resolveNode('/etc/hosts').node.content;
+          if (!hosts.includes('10.10.20.99') || !hosts.includes('cache-node.internal')) {
+            return { ok: false, msg: '/etc/hosts does not contain "10.10.20.99 cache-node.internal".' };
+          }
+          if (!hosts.includes('127.0.0.1')) {
+            return { ok: false, msg: 'Warning: You overwrote /etc/hosts with > instead of appending with >>! Reset VM and use >>.' };
+          }
+          return { ok: true, msg: 'Verified! Static host mapping appended to /etc/hosts without overwriting existing entries.' };
+        }
+      }
+    ]
+  }
+];
+
+// Flatten tasks list for sequential indexing
+const ALL_TASKS = [];
+LPIC_CURRICULUM.forEach((mod, mIdx) => {
+  mod.tasks.forEach((t, tIdx) => {
+    ALL_TASKS.push({ ...t, moduleIndex: mIdx, taskIndex: tIdx, moduleCode: mod.code, moduleTitle: mod.title });
+  });
+});
+
+// ----------------------------------------------------------------------------
+// 5. BASH SHELL TOKENIZER, PIPELINE & REDIRECTION EXECUTOR
+// ----------------------------------------------------------------------------
+function tokenizeCommand(cmdStr) {
+  const tokens = [];
+  let current = '';
+  let inSingle = false;
+  let inDouble = false;
+
+  for (let i = 0; i < cmdStr.length; i++) {
+    const ch = cmdStr[i];
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (!inSingle && !inDouble) {
+      if (ch === ' ' || ch === '\t') {
+        if (current.length > 0) {
+          tokens.push(current);
+          current = '';
+        }
+        continue;
+      }
+      if (ch === '>' && cmdStr[i + 1] === '>') {
+        if (current) { tokens.push(current); current = ''; }
+        tokens.push('>>');
+        i++;
+        continue;
+      }
+      if (ch === '>' || ch === '<' || ch === '|') {
+        if (current) { tokens.push(current); current = ''; }
+        tokens.push(ch);
+        continue;
+      }
+    }
+    // Expand $VAR if not in single quotes
+    if (ch === '$' && !inSingle && i + 1 < cmdStr.length && /[A-Za-z_]/.test(cmdStr[i + 1])) {
+      let varName = '';
+      let j = i + 1;
+      while (j < cmdStr.length && /[A-Za-z0-9_]/.test(cmdStr[j])) {
+        varName += cmdStr[j];
+        j++;
+      }
+      current += (vmState.env[varName] !== undefined ? vmState.env[varName] : '');
+      i = j - 1;
+      continue;
+    }
+    current += ch;
+  }
+  if (current.length > 0) tokens.push(current);
+  return tokens;
+}
+
+// Split command line by && or ; outside quotes
+function splitCommandChains(line) {
+  const chains = [];
+  let buf = '';
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === "'" && !inDouble) inSingle = !inSingle;
+    else if (c === '"' && !inSingle) inDouble = !inDouble;
+    else if (!inSingle && !inDouble) {
+      if (c === '&' && line[i + 1] === '&') {
+        chains.push({ cmd: buf.trim(), op: '&&' });
+        buf = '';
+        i++;
+        continue;
+      }
+      if (c === ';') {
+        chains.push({ cmd: buf.trim(), op: ';' });
+        buf = '';
+        continue;
+      }
+    }
+    buf += c;
+  }
+  if (buf.trim()) chains.push({ cmd: buf.trim(), op: null });
+  return chains;
+}
+
+function executeLine(rawLine) {
+  const trimmed = rawLine.trim();
+  if (!trimmed || trimmed.startsWith('#')) return '';
+
+  vmState.executedCommands.push(trimmed);
+  const chains = splitCommandChains(trimmed);
+  let combinedOutput = [];
+
+  for (const item of chains) {
+    if (!item.cmd) continue;
+    const res = executePipeline(item.cmd);
+    if (res.output) combinedOutput.push(res.output);
+    if (item.op === '&&' && res.exitCode !== 0) break;
+  }
+
+  const finalOut = combinedOutput.join('\n');
+  vmState.lastOutput = finalOut;
+
+  // Auto-check current task completion after every command!
+  setTimeout(() => autoCheckTaskCompletion(), 60);
+  return finalOut;
+}
+
+function executePipeline(pipelineStr) {
+  // Split by pipe '|' outside quotes
+  const stages = [];
+  let buf = '';
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < pipelineStr.length; i++) {
+    const c = pipelineStr[i];
+    if (c === "'" && !inDouble) inSingle = !inSingle;
+    else if (c === '"' && !inSingle) inDouble = !inDouble;
+    else if (c === '|' && !inSingle && !inDouble) {
+      stages.push(buf.trim());
+      buf = '';
+      continue;
+    }
+    buf += c;
+  }
+  if (buf.trim()) stages.push(buf.trim());
+
+  let stdinData = null;
+  let lastExit = 0;
+
+  for (let idx = 0; idx < stages.length; idx++) {
+    let tokens = tokenizeCommand(stages[idx]);
+    if (tokens.length === 0) continue;
+
+    // Expand aliases on first token
+    if (vmState.aliases[tokens[0]]) {
+      const aliasTokens = tokenizeCommand(vmState.aliases[tokens[0]]);
+      tokens = [...aliasTokens, ...tokens.slice(1)];
+    }
+
+    // Parse redirections (<, >, >>)
+    let stdoutFile = null;
+    let appendMode = false;
+    let stdinFile = null;
+    const cleanTokens = [];
+
+    for (let t = 0; t < tokens.length; t++) {
+      if (tokens[t] === '>' || tokens[t] === '>>') {
+        appendMode = tokens[t] === '>>';
+        stdoutFile = tokens[t + 1];
+        t++;
+      } else if (tokens[t] === '<') {
+        stdinFile = tokens[t + 1];
+        t++;
+      } else {
+        cleanTokens.push(tokens[t]);
+      }
+    }
+
+    if (stdinFile) {
+      const inRes = resolveNode(stdinFile, true);
+      if (!inRes || inRes.node.type !== 'file') {
+        return { output: `bash: ${stdinFile}: No such file or directory`, exitCode: 1 };
+      }
+      stdinData = inRes.node.content;
+    }
+
+    const cmdName = cleanTokens[0];
+    let rawArgs = cleanTokens.slice(1);
+    // Expand wildcards except for find -name patterns
+    const args = [];
+    for (let a = 0; a < rawArgs.length; a++) {
+      if (cmdName === 'find' && a > 0 && rawArgs[a - 1] === '-name') {
+        args.push(rawArgs[a]);
+      } else {
+        args.push(...expandWildcards(rawArgs[a]));
+      }
+    }
+
+    const result = runSingleCommand(cmdName, args, stdinData);
+    lastExit = result.exitCode;
+    stdinData = result.output;
+
+    if (stdoutFile) {
+      const writeErr = writeVirtualFile(stdoutFile, stdinData + (stdinData && !stdinData.endsWith('\n') ? '\n' : ''), appendMode);
+      if (writeErr) return { output: writeErr, exitCode: 1 };
+      stdinData = '';
+    }
+  }
+
+  return { output: stdinData || '', exitCode: lastExit };
+}
+
+function writeVirtualFile(targetPath, content, append = false) {
+  const existing = resolveNode(targetPath, true);
+  if (existing) {
+    if (existing.node.type === 'dir') return `bash: ${targetPath}: Is a directory`;
+    existing.node.content = append ? (existing.node.content + content) : content;
+    existing.node.mtime = 'Dec  5 05:53';
+    return null;
+  }
+  const pInfo = resolveParentDir(targetPath);
+  if (!pInfo) return `bash: ${targetPath}: No such file or directory`;
+  pInfo.parent.children[pInfo.name] = {
+    type: 'file',
+    mode: 0o666 & ~vmState.umask,
+    owner: vmState.user,
+    group: vmState.user,
+    inode: vmState.nextInode++,
+    mtime: 'Dec  5 05:53',
+    content
+  };
+  return null;
+}
+
+// ----------------------------------------------------------------------------
+// 6. INDIVIDUAL LINUX COMMAND IMPLEMENTATIONS (LPIC-1 COMPLETE SUITE)
+// ----------------------------------------------------------------------------
+function runSingleCommand(cmd, args, stdin) {
+  // Strip leading 'sudo' transparently for root admin tasks in lab environment
+  if (cmd === 'sudo') {
+    if (args.length === 0) return { output: 'usage: sudo command...', exitCode: 1 };
+    return runSingleCommand(args[0], args.slice(1), stdin);
+  }
+
+  switch (cmd) {
+    case 'help':
+      return {
+        exitCode: 0,
+        output: `HornbillMyanmar LPIC1 Trainer Built-in Shell Commands:
+  Files & Dirs : ls, cd, pwd, mkdir, rmdir, touch, cp, mv, rm, ln, find, which, whereis
+  Text Streams : cat, head, tail, less, more, wc, sort, uniq, cut, tr, sed, awk, grep, egrep
+  Permissions  : chmod, chown, chgrp, umask
+  Archives     : tar, gzip, gunzip
+  Processes    : ps, top, kill, pgrep, pkill, nice, renice, jobs
+  System & Pkg : uname, lscpu, free, df, du, mount, umount, lsblk, systemctl, apt, dpkg, rpm
+  Users & Cron : useradd, usermod, userdel, groupadd, passwd, id, who, w, crontab
+  Networking   : ip, ss, ping, dig, host, nslookup
+  Shell & Docs : echo, export, env, alias, history, man <cmd>, clear, reset-lab`
+      };
+
+    case 'clear':
+      setTimeout(() => clearTerminal(), 10);
+      return { output: '', exitCode: 0 };
+
+    case 'reset-lab':
+      setTimeout(() => executeResetVM(false), 10);
+      return { output: 'Resetting VM filesystem...', exitCode: 0 };
+
+    case 'pwd':
+      return { output: vmState.cwd, exitCode: 0 };
+
+    case 'echo': {
+      let noNewline = false;
+      let filtered = [...args];
+      if (filtered[0] === '-n') { noNewline = true; filtered.shift(); }
+      if (filtered[0] === '-e') { filtered.shift(); }
+      return { output: filtered.join(' '), exitCode: 0 };
+    }
+
+    case 'cd': {
+      const dest = args[0] || vmState.env.HOME;
+      const res = resolveNode(dest, true);
+      if (!res) return { output: `bash: cd: ${dest}: No such file or directory`, exitCode: 1 };
+      if (res.node.type !== 'dir') return { output: `bash: cd: ${dest}: Not a directory`, exitCode: 1 };
+      vmState.cwd = res.path;
+      vmState.env.PWD = res.path;
+      updatePromptUI();
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'ls': {
+      let showAll = false, longFmt = false, human = false, showInode = false, recursive = false;
+      const targets = [];
+      for (const a of args) {
+        if (a.startsWith('-') && a.length > 1) {
+          if (a.includes('a') || a.includes('A')) showAll = true;
+          if (a.includes('l')) longFmt = true;
+          if (a.includes('h')) human = true;
+          if (a.includes('i')) showInode = true;
+          if (a.includes('R')) recursive = true;
+        } else {
+          targets.push(a);
+        }
+      }
+      if (targets.length === 0) targets.push('.');
+
+      const formatEntry = (name, node) => {
+        const prefix = showInode ? `${String(node.inode).padStart(5, ' ')} ` : '';
+        if (!longFmt) return prefix + name + (node.type === 'dir' ? '/' : node.type === 'symlink' ? '@' : '');
+        const modeStr = formatMode(node);
+        const links = node.type === 'dir' ? 2 : 1;
+        const sizeBytes = node.type === 'dir' ? 4096 : (node.content ? node.content.length : 0);
+        const sizeStr = human && sizeBytes >= 1024 ? `${(sizeBytes / 1024).toFixed(1)}K` : String(sizeBytes);
+        const suffix = node.type === 'symlink' ? ` -> ${node.target}` : '';
+        return `${prefix}${modeStr} ${links} ${node.owner.padEnd(8)} ${node.group.padEnd(10)} ${sizeStr.padStart(5)} ${node.mtime} ${name}${suffix}`;
+      };
+
+      const outLines = [];
+      for (const t of targets) {
+        const res = resolveNode(t, false);
+        if (!res) return { output: `ls: cannot access '${t}': No such file or directory`, exitCode: 2 };
+        if (res.node.type !== 'dir') {
+          outLines.push(formatEntry(t, res.node));
+        } else {
+          if (targets.length > 1 || recursive) outLines.push(`${res.path}:`);
+          let names = Object.keys(res.node.children).sort();
+          if (!showAll) names = names.filter(n => !n.startsWith('.'));
+          if (showAll && longFmt) {
+            outLines.push(formatEntry('.', res.node));
+            outLines.push(formatEntry('..', res.parent || res.node));
+          }
+          if (longFmt) {
+            names.forEach(n => outLines.push(formatEntry(n, res.node.children[n])));
+          } else {
+            const row = names.map(n => formatEntry(n, res.node.children[n])).join('  ');
+            if (row) outLines.push(row);
+          }
+        }
+      }
+      return { output: outLines.join('\n'), exitCode: 0 };
+    }
+
+    case 'mkdir': {
+      let parents = false;
+      const dirs = [];
+      for (const a of args) {
+        if (a === '-p' || a === '--parents') parents = true;
+        else if (!a.startsWith('-')) dirs.push(a);
+      }
+      if (dirs.length === 0) return { output: 'mkdir: missing operand', exitCode: 1 };
+      for (const d of dirs) {
+        const norm = normalizePath(d);
+        if (parents) {
+          const parts = norm.split('/').filter(Boolean);
+          let curr = vmState.fs;
+          for (const part of parts) {
+            if (!curr.children[part]) {
+              curr.children[part] = {
+                type: 'dir',
+                mode: 0o777 & ~vmState.umask,
+                owner: vmState.user,
+                group: vmState.user,
+                inode: vmState.nextInode++,
+                mtime: 'Dec  5 05:53',
+                children: {}
+              };
+            } else if (curr.children[part].type !== 'dir') {
+              return { output: `mkdir: cannot create directory '${d}': File exists`, exitCode: 1 };
+            }
+            curr = curr.children[part];
+          }
+        } else {
+          if (resolveNode(norm, false)) return { output: `mkdir: cannot create directory '${d}': File exists`, exitCode: 1 };
+          const pInfo = resolveParentDir(norm);
+          if (!pInfo) return { output: `mkdir: cannot create directory '${d}': No such file or directory`, exitCode: 1 };
+          pInfo.parent.children[pInfo.name] = {
+            type: 'dir',
+            mode: 0o777 & ~vmState.umask,
+            owner: vmState.user,
+            group: vmState.user,
+            inode: vmState.nextInode++,
+            mtime: 'Dec  5 05:53',
+            children: {}
+          };
+        }
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'rmdir': {
+      if (args.length === 0) return { output: 'rmdir: missing operand', exitCode: 1 };
+      for (const d of args) {
+        const res = resolveNode(d, false);
+        if (!res) return { output: `rmdir: failed to remove '${d}': No such file or directory`, exitCode: 1 };
+        if (res.node.type !== 'dir') return { output: `rmdir: failed to remove '${d}': Not a directory`, exitCode: 1 };
+        if (Object.keys(res.node.children).length > 0) return { output: `rmdir: failed to remove '${d}': Directory not empty`, exitCode: 1 };
+        delete res.parent.children[res.name];
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'touch': {
+      if (args.length === 0) return { output: 'touch: missing file operand', exitCode: 1 };
+      for (const f of args) {
+        if (f.startsWith('-')) continue;
+        const res = resolveNode(f, true);
+        if (res) {
+          res.node.mtime = 'Dec  5 05:53';
+        } else {
+          const err = writeVirtualFile(f, '', false);
+          if (err) return { output: err, exitCode: 1 };
+        }
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'cp': {
+      const files = args.filter(a => !a.startsWith('-'));
+      if (files.length < 2) return { output: 'cp: missing destination file operand', exitCode: 1 };
+      const destArg = files[files.length - 1];
+      const sources = files.slice(0, -1);
+      const destNode = resolveNode(destArg, true);
+
+      const cloneNode = (node) => {
+        if (node.type === 'file') {
+          return { ...node, inode: vmState.nextInode++, mtime: 'Dec  5 05:53' };
+        }
+        if (node.type === 'symlink') {
+          return { ...node, inode: vmState.nextInode++, mtime: 'Dec  5 05:53' };
+        }
+        const kids = {};
+        for (const k of Object.keys(node.children)) kids[k] = cloneNode(node.children[k]);
+        return { ...node, inode: vmState.nextInode++, mtime: 'Dec  5 05:53', children: kids };
+      };
+
+      for (const src of sources) {
+        const srcRes = resolveNode(src, true);
+        if (!srcRes) return { output: `cp: cannot stat '${src}': No such file or directory`, exitCode: 1 };
+        if (destNode && destNode.node.type === 'dir') {
+          destNode.node.children[srcRes.name] = cloneNode(srcRes.node);
+        } else {
+          const pInfo = resolveParentDir(destArg);
+          if (!pInfo) return { output: `cp: cannot create regular file '${destArg}': No such file or directory`, exitCode: 1 };
+          pInfo.parent.children[pInfo.name] = cloneNode(srcRes.node);
+        }
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'mv': {
+      const files = args.filter(a => !a.startsWith('-'));
+      if (files.length < 2) return { output: 'mv: missing destination file operand', exitCode: 1 };
+      const destArg = files[files.length - 1];
+      const sources = files.slice(0, -1);
+      const destNode = resolveNode(destArg, true);
+
+      for (const src of sources) {
+        const srcRes = resolveNode(src, false);
+        if (!srcRes || !srcRes.parent) return { output: `mv: cannot stat '${src}': No such file or directory`, exitCode: 1 };
+        if (destNode && destNode.node.type === 'dir') {
+          destNode.node.children[srcRes.name] = srcRes.node;
+        } else {
+          const pInfo = resolveParentDir(destArg);
+          if (!pInfo) return { output: `mv: cannot move '${src}' to '${destArg}': No such file or directory`, exitCode: 1 };
+          pInfo.parent.children[pInfo.name] = srcRes.node;
+        }
+        delete srcRes.parent.children[srcRes.name];
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'rm': {
+      let recursive = false;
+      const targets = [];
+      for (const a of args) {
+        if (a.startsWith('-')) {
+          if (a.includes('r') || a.includes('R')) recursive = true;
+        } else targets.push(a);
+      }
+      if (targets.length === 0) return { output: 'rm: missing operand', exitCode: 1 };
+      for (const t of targets) {
+        const res = resolveNode(t, false);
+        if (!res) return { output: `rm: cannot remove '${t}': No such file or directory`, exitCode: 1 };
+        if (res.path === '/') return { output: `rm: it is dangerous to operate recursively on '/'`, exitCode: 1 };
+        if (res.node.type === 'dir' && !recursive) {
+          return { output: `rm: cannot remove '${t}': Is a directory`, exitCode: 1 };
+        }
+        delete res.parent.children[res.name];
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'ln': {
+      let symbolic = false;
+      const operands = [];
+      for (const a of args) {
+        if (a === '-s' || a === '--symbolic') symbolic = true;
+        else if (!a.startsWith('-')) operands.push(a);
+      }
+      if (operands.length < 2) return { output: 'ln: missing file operand', exitCode: 1 };
+      const [target, linkPath] = operands;
+      const pInfo = resolveParentDir(linkPath);
+      if (!pInfo) return { output: `ln: failed to create link '${linkPath}': No such file or directory`, exitCode: 1 };
+
+      if (symbolic) {
+        pInfo.parent.children[pInfo.name] = {
+          type: 'symlink',
+          mode: 0o777,
+          owner: vmState.user,
+          group: vmState.user,
+          inode: vmState.nextInode++,
+          mtime: 'Dec  5 05:53',
+          target
+        };
+      } else {
+        const targetRes = resolveNode(target, true);
+        if (!targetRes) return { output: `ln: failed to access '${target}': No such file or directory`, exitCode: 1 };
+        if (targetRes.node.type === 'dir') return { output: `ln: '${target}': hard link not allowed for directory`, exitCode: 1 };
+        pInfo.parent.children[pInfo.name] = targetRes.node; // Shares exact same inode object!
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'chmod': {
+      const clean = args.filter(a => a !== '-R' && a !== '--recursive');
+      if (clean.length < 2) return { output: 'chmod: missing operand', exitCode: 1 };
+      const [modeSpec, ...files] = clean;
+
+      for (const f of files) {
+        const res = resolveNode(f, true);
+        if (!res) return { output: `chmod: cannot access '${f}': No such file or directory`, exitCode: 1 };
+        if (/^[0-7]{3,4}$/.test(modeSpec)) {
+          res.node.mode = parseInt(modeSpec, 8);
+        } else {
+          // Symbolic mode parser (e.g., u+x, g-w, o=r, a+rx, +x)
+          const clauses = modeSpec.split(',');
+          for (const clause of clauses) {
+            const m = clause.match(/^([ugoa]*)([+-=])([rwxst]+)$/);
+            if (!m) return { output: `chmod: invalid mode: '${modeSpec}'`, exitCode: 1 };
+            const who = m[1] || 'a';
+            const op = m[2];
+            const perms = m[3];
+            let bitMask = 0;
+            if (perms.includes('r')) {
+              if (who.includes('u') || who.includes('a')) bitMask |= 0o400;
+              if (who.includes('g') || who.includes('a')) bitMask |= 0o040;
+              if (who.includes('o') || who.includes('a')) bitMask |= 0o004;
+            }
+            if (perms.includes('w')) {
+              if (who.includes('u') || who.includes('a')) bitMask |= 0o200;
+              if (who.includes('g') || who.includes('a')) bitMask |= 0o020;
+              if (who.includes('o') || who.includes('a')) bitMask |= 0o002;
+            }
+            if (perms.includes('x')) {
+              if (who.includes('u') || who.includes('a')) bitMask |= 0o100;
+              if (who.includes('g') || who.includes('a')) bitMask |= 0o010;
+              if (who.includes('o') || who.includes('a')) bitMask |= 0o001;
+            }
+            if (perms.includes('t')) bitMask |= 0o1000;
+            if (perms.includes('s')) {
+              if (who.includes('u') || who.includes('a')) bitMask |= 0o4000;
+              if (who.includes('g') || who.includes('a')) bitMask |= 0o2000;
+            }
+            if (op === '+') res.node.mode |= bitMask;
+            else if (op === '-') res.node.mode &= ~bitMask;
+            else if (op === '=') {
+              let clearMask = 0;
+              if (who.includes('u') || who.includes('a')) clearMask |= 0o700;
+              if (who.includes('g') || who.includes('a')) clearMask |= 0o070;
+              if (who.includes('o') || who.includes('a')) clearMask |= 0o007;
+              res.node.mode = (res.node.mode & ~clearMask) | bitMask;
+            }
+          }
+        }
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'chown': {
+      const clean = args.filter(a => a !== '-R' && a !== '--recursive');
+      if (clean.length < 2) return { output: 'chown: missing operand', exitCode: 1 };
+      const [ownerSpec, ...files] = clean;
+      const [newOwner, newGroup] = ownerSpec.split(':');
+      for (const f of files) {
+        const res = resolveNode(f, true);
+        if (!res) return { output: `chown: cannot access '${f}': No such file or directory`, exitCode: 1 };
+        if (newOwner) res.node.owner = newOwner;
+        if (newGroup) res.node.group = newGroup;
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'chgrp': {
+      const clean = args.filter(a => a !== '-R');
+      if (clean.length < 2) return { output: 'chgrp: missing operand', exitCode: 1 };
+      const [newGroup, ...files] = clean;
+      for (const f of files) {
+        const res = resolveNode(f, true);
+        if (!res) return { output: `chgrp: cannot access '${f}': No such file or directory`, exitCode: 1 };
+        res.node.group = newGroup;
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'umask': {
+      if (args.length === 0) return { output: vmState.umask.toString(8).padStart(4, '0'), exitCode: 0 };
+      if (/^[0-7]{3,4}$/.test(args[0])) {
+        vmState.umask = parseInt(args[0], 8);
+        return { output: '', exitCode: 0 };
+      }
+      return { output: `bash: umask: ${args[0]}: octal number out of range`, exitCode: 1 };
+    }
+
+    case 'cat':
+    case 'less':
+    case 'more': {
+      let numberLines = false;
+      const files = [];
+      for (const a of args) {
+        if (a === '-n') numberLines = true;
+        else if (!a.startsWith('-')) files.push(a);
+      }
+      let text = '';
+      if (files.length === 0) {
+        text = stdin || '';
+      } else {
+        for (const f of files) {
+          const res = resolveNode(f, true);
+          if (!res) return { output: `${cmd}: ${f}: No such file or directory`, exitCode: 1 };
+          if (res.node.type === 'dir') return { output: `${cmd}: ${f}: Is a directory`, exitCode: 1 };
+          text += res.node.content;
+        }
+      }
+      if (numberLines) {
+        text = text.split('\n').map((l, i) => `${String(i + 1).padStart(6, ' ')}  ${l}`).join('\n');
+      }
+      return { output: text.replace(/\n$/, ''), exitCode: 0 };
+    }
+
+    case 'head':
+    case 'tail': {
+      let n = 10;
+      const files = [];
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-n' && args[i + 1]) { n = parseInt(args[i + 1], 10); i++; }
+        else if (/^-\d+$/.test(args[i])) { n = parseInt(args[i].slice(1), 10); }
+        else if (!args[i].startsWith('-')) files.push(args[i]);
+      }
+      let text = stdin || '';
+      if (files.length > 0) {
+        const res = resolveNode(files[0], true);
+        if (!res) return { output: `${cmd}: cannot open '${files[0]}' for reading: No such file or directory`, exitCode: 1 };
+        text = res.node.content;
+      }
+      const lines = text.replace(/\n$/, '').split('\n');
+      const sliced = cmd === 'head' ? lines.slice(0, n) : lines.slice(-n);
+      return { output: sliced.join('\n'), exitCode: 0 };
+    }
+
+    case 'wc': {
+      let mode = 'all';
+      const files = [];
+      for (const a of args) {
+        if (a === '-l') mode = 'l';
+        else if (a === '-w') mode = 'w';
+        else if (a === '-c' || a === '-m') mode = 'c';
+        else if (!a.startsWith('-')) files.push(a);
+      }
+      let text = stdin || '';
+      let suffix = '';
+      if (files.length > 0) {
+        const res = resolveNode(files[0], true);
+        if (!res) return { output: `wc: ${files[0]}: No such file or directory`, exitCode: 1 };
+        text = res.node.content;
+        suffix = ' ' + files[0];
+      }
+      const lineCount = text === '' ? 0 : text.replace(/\n$/, '').split('\n').length;
+      const wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      const byteCount = text.length;
+      if (mode === 'l') return { output: `${lineCount}${suffix}`, exitCode: 0 };
+      if (mode === 'w') return { output: `${wordCount}${suffix}`, exitCode: 0 };
+      if (mode === 'c') return { output: `${byteCount}${suffix}`, exitCode: 0 };
+      return { output: `  ${lineCount}   ${wordCount}  ${byteCount}${suffix}`, exitCode: 0 };
+    }
+
+    case 'sort': {
+      let reverse = false, numeric = false, unique = false;
+      const files = [];
+      for (const a of args) {
+        if (a.startsWith('-')) {
+          if (a.includes('r')) reverse = true;
+          if (a.includes('n')) numeric = true;
+          if (a.includes('u')) unique = true;
+        } else files.push(a);
+      }
+      let text = stdin || '';
+      if (files.length > 0) {
+        const res = resolveNode(files[0], true);
+        if (!res) return { output: `sort: cannot read: ${files[0]}: No such file or directory`, exitCode: 2 };
+        text = res.node.content;
+      }
+      let lines = text.replace(/\n$/, '').split('\n').filter(l => l.length > 0);
+      lines.sort((a, b) => numeric ? (parseFloat(a) - parseFloat(b)) : a.localeCompare(b));
+      if (reverse) lines.reverse();
+      if (unique) lines = [...new Set(lines)];
+      return { output: lines.join('\n'), exitCode: 0 };
+    }
+
+    case 'uniq': {
+      let count = false;
+      const files = [];
+      for (const a of args) {
+        if (a === '-c') count = true;
+        else if (!a.startsWith('-')) files.push(a);
+      }
+      let text = stdin || '';
+      if (files.length > 0) {
+        const res = resolveNode(files[0], true);
+        if (!res) return { output: `uniq: ${files[0]}: No such file or directory`, exitCode: 1 };
+        text = res.node.content;
+      }
+      const lines = text.replace(/\n$/, '').split('\n');
+      const out = [];
+      for (let i = 0; i < lines.length; i++) {
+        let run = 1;
+        while (i + 1 < lines.length && lines[i + 1] === lines[i]) {
+          run++;
+          i++;
+        }
+        out.push(count ? `${String(run).padStart(7)} ${lines[i]}` : lines[i]);
+      }
+      return { output: out.join('\n'), exitCode: 0 };
+    }
+
+    case 'cut': {
+      let delim = '\t';
+      let fieldsSpec = '';
+      const files = [];
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i];
+        if (a.startsWith('-d')) {
+          delim = a.length > 2 ? a.slice(2) : args[++i];
+        } else if (a.startsWith('-f')) {
+          fieldsSpec = a.length > 2 ? a.slice(2) : args[++i];
+        } else if (!a.startsWith('-')) {
+          files.push(a);
+        }
+      }
+      if (!fieldsSpec) return { output: 'cut: you must specify a list of bytes, characters, or fields', exitCode: 1 };
+      let text = stdin || '';
+      if (files.length > 0) {
+        const res = resolveNode(files[0], true);
+        if (!res) return { output: `cut: ${files[0]}: No such file or directory`, exitCode: 1 };
+        text = res.node.content;
+      }
+      const indices = [];
+      fieldsSpec.split(',').forEach(part => {
+        if (part.includes('-')) {
+          const [s, e] = part.split('-').map(Number);
+          for (let k = s; k <= e; k++) indices.push(k - 1);
+        } else {
+          indices.push(Number(part) - 1);
+        }
+      });
+      const out = text.replace(/\n$/, '').split('\n').map(line => {
+        const cols = line.split(delim);
+        return indices.map(idx => cols[idx] !== undefined ? cols[idx] : '').join(delim);
+      });
+      return { output: out.join('\n'), exitCode: 0 };
+    }
+
+    case 'tr': {
+      let delMode = false;
+      const sets = [];
+      for (const a of args) {
+        if (a === '-d') delMode = true;
+        else if (!a.startsWith('-')) sets.push(a);
+      }
+      let text = stdin || '';
+      if (delMode && sets[0]) {
+        const chars = sets[0].split('');
+        text = text.split('').filter(c => !chars.includes(c)).join('');
+        return { output: text.replace(/\n$/, ''), exitCode: 0 };
+      }
+      if (sets.length >= 2) {
+        if (sets[0] === 'a-z' && sets[1] === 'A-Z') {
+          return { output: text.toUpperCase().replace(/\n$/, ''), exitCode: 0 };
+        }
+        if (sets[0] === 'A-Z' && sets[1] === 'a-z') {
+          return { output: text.toLowerCase().replace(/\n$/, ''), exitCode: 0 };
+        }
+        let res = text;
+        for (let i = 0; i < sets[0].length; i++) {
+          const rep = sets[1][i] !== undefined ? sets[1][i] : sets[1][sets[1].length - 1];
+          res = res.split(sets[0][i]).join(rep);
+        }
+        return { output: res.replace(/\n$/, ''), exitCode: 0 };
+      }
+      return { output: text.replace(/\n$/, ''), exitCode: 0 };
+    }
+
+    case 'sed': {
+      let inPlace = false;
+      const clean = [];
+      for (const a of args) {
+        if (a === '-i') inPlace = true;
+        else if (a !== '-e') clean.push(a);
+      }
+      if (clean.length === 0) return { output: 'sed: no script specified', exitCode: 1 };
+      const script = clean[0];
+      const fileArg = clean[1];
+      let text = stdin || '';
+      let targetNode = null;
+      if (fileArg) {
+        const res = resolveNode(fileArg, true);
+        if (!res) return { output: `sed: can't read ${fileArg}: No such file or directory`, exitCode: 2 };
+        targetNode = res.node;
+        text = res.node.content;
+      }
+      const subMatch = script.match(/^s\/([^/]*)\/([^/]*)\/([gi]*)$/);
+      if (subMatch) {
+        const [, findStr, replStr, flags] = subMatch;
+        const rx = new RegExp(findStr, (flags.includes('g') ? 'g' : '') + (flags.includes('i') ? 'i' : ''));
+        const transformed = text.split('\n').map(l => l.replace(rx, replStr)).join('\n');
+        if (inPlace && targetNode) {
+          targetNode.content = transformed;
+          return { output: '', exitCode: 0 };
+        }
+        return { output: transformed.replace(/\n$/, ''), exitCode: 0 };
+      }
+      return { output: text.replace(/\n$/, ''), exitCode: 0 };
+    }
+
+    case 'awk': {
+      let fs = /\s+/;
+      const clean = [];
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-F') { fs = args[++i]; }
+        else if (args[i].startsWith('-F')) { fs = args[i].slice(2); }
+        else clean.push(args[i]);
+      }
+      if (clean.length === 0) return { output: 'awk: missing program', exitCode: 1 };
+      const prog = clean[0];
+      const fileArg = clean[1];
+      let text = stdin || '';
+      if (fileArg) {
+        const res = resolveNode(fileArg, true);
+        if (!res) return { output: `awk: fatal: cannot open file '${fileArg}' for reading`, exitCode: 2 };
+        text = res.node.content;
+      }
+      const printMatch = prog.match(/\{print\s+([^}]+)\}/);
+      const lines = text.replace(/\n$/, '').split('\n');
+      const out = [];
+      for (const line of lines) {
+        const fields = typeof fs === 'string' ? line.split(fs) : line.trim().split(fs);
+        if (printMatch) {
+          const exprs = printMatch[1].split(',').map(e => e.trim());
+          const vals = exprs.map(ex => {
+            if (ex === '$0') return line;
+            if (ex.startsWith('$')) {
+              const idx = parseInt(ex.slice(1), 10) - 1;
+              return fields[idx] !== undefined ? fields[idx] : '';
+            }
+            return ex.replace(/^"|"$/g, '');
+          });
+          out.push(vals.join(' '));
+        } else {
+          out.push(line);
+        }
+      }
+      return { output: out.join('\n'), exitCode: 0 };
+    }
+
+    case 'grep':
+    case 'egrep': {
+      let ignoreCase = false, invert = false, lineNum = false, countOnly = false, recursive = false;
+      const clean = [];
+      for (const a of args) {
+        if (a.startsWith('-') && a.length > 1) {
+          if (a.includes('i')) ignoreCase = true;
+          if (a.includes('v')) invert = true;
+          if (a.includes('n')) lineNum = true;
+          if (a.includes('c')) countOnly = true;
+          if (a.includes('r') || a.includes('R')) recursive = true;
+        } else clean.push(a);
+      }
+      if (clean.length === 0) return { output: 'Usage: grep [OPTION]... PATTERNS [FILE]...', exitCode: 2 };
+      const pattern = clean[0];
+      const files = clean.slice(1);
+      const rx = new RegExp(pattern, ignoreCase ? 'i' : '');
+
+      const searchContent = (content, prefix = '') => {
+        const lines = content.replace(/\n$/, '').split('\n');
+        const matched = [];
+        lines.forEach((l, idx) => {
+          const hit = rx.test(l);
+          if ((hit && !invert) || (!hit && invert)) {
+            matched.push(`${prefix}${lineNum ? (idx + 1) + ':' : ''}${l}`);
+          }
+        });
+        return countOnly ? [`${prefix}${matched.length}`] : matched;
+      };
+
+      if (files.length === 0) {
+        const resLines = searchContent(stdin || '');
+        return { output: resLines.join('\n'), exitCode: resLines.length > 0 ? 0 : 1 };
+      }
+
+      const allMatches = [];
+      for (const f of files) {
+        const res = resolveNode(f, true);
+        if (!res) return { output: `grep: ${f}: No such file or directory`, exitCode: 2 };
+        if (res.node.type === 'dir') {
+          if (!recursive) return { output: `grep: ${f}: Is a directory`, exitCode: 2 };
+          const walk = (dirNode, p) => {
+            for (const k of Object.keys(dirNode.children)) {
+              const child = dirNode.children[k];
+              const cp = p === '/' ? '/' + k : p + '/' + k;
+              if (child.type === 'file') allMatches.push(...searchContent(child.content, cp + ':'));
+              else if (child.type === 'dir') walk(child, cp);
+            }
+          };
+          walk(res.node, res.path);
+        } else {
+          allMatches.push(...searchContent(res.node.content, files.length > 1 ? f + ':' : ''));
+        }
+      }
+      return { output: allMatches.join('\n'), exitCode: allMatches.length > 0 ? 0 : 1 };
+    }
+
+    case 'find': {
+      const startPath = (args[0] && !args[0].startsWith('-')) ? args[0] : '.';
+      const startRes = resolveNode(startPath, true);
+      if (!startRes) return { output: `find: '${startPath}': No such file or directory`, exitCode: 1 };
+
+      let namePat = null, typeFilter = null, permFilter = null, userFilter = null;
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-name' && args[i + 1]) namePat = args[++i];
+        else if (args[i] === '-type' && args[i + 1]) typeFilter = args[++i];
+        else if (args[i] === '-perm' && args[i + 1]) permFilter = args[++i];
+        else if (args[i] === '-user' && args[i + 1]) userFilter = args[++i];
+      }
+
+      const nameRx = namePat ? new RegExp('^' + namePat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$') : null;
+      const results = [];
+
+      const traverse = (node, currPath, name) => {
+        let match = true;
+        if (nameRx && !nameRx.test(name)) match = false;
+        if (typeFilter) {
+          if (typeFilter === 'f' && node.type !== 'file') match = false;
+          if (typeFilter === 'd' && node.type !== 'dir') match = false;
+          if (typeFilter === 'l' && node.type !== 'symlink') match = false;
+        }
+        if (permFilter) {
+          const targetOctal = parseInt(permFilter.replace(/^\//, ''), 8);
+          if (permFilter.startsWith('/')) {
+            if ((node.mode & targetOctal) === 0) match = false;
+          } else {
+            if ((node.mode & 0o7777) !== targetOctal) match = false;
+          }
+        }
+        if (userFilter && node.owner !== userFilter) match = false;
+        if (match) results.push(currPath);
+
+        if (node.type === 'dir') {
+          for (const k of Object.keys(node.children).sort()) {
+            const nextPath = currPath === '/' ? '/' + k : currPath + '/' + k;
+            traverse(node.children[k], nextPath, k);
+          }
+        }
+      };
+
+      traverse(startRes.node, startRes.path, startRes.name);
+      return { output: results.join('\n'), exitCode: 0 };
+    }
+
+    case 'which':
+    case 'whereis': {
+      if (args.length === 0) return { output: '', exitCode: 1 };
+      const target = args[0];
+      const knownBins = ['ls', 'grep', 'cat', 'bash', 'find', 'sed', 'awk', 'tar', 'python3', 'nginx', 'sshd', 'systemctl'];
+      if (resolveNode(`/bin/${target}`) || knownBins.includes(target)) {
+        const p = ['nginx', 'sshd'].includes(target) ? `/usr/sbin/${target}` : `/bin/${target}`;
+        return { output: cmd === 'whereis' ? `${target}: ${p} /usr/share/man/man1/${target}.1.gz` : p, exitCode: 0 };
+      }
+      return { output: `${target} not found`, exitCode: 1 };
+    }
+
+    case 'ps': {
+      const header = 'USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND';
+      const rows = vmState.processes.map(p =>
+        `${p.user.padEnd(10)} ${String(p.pid).padStart(5)} ${p.cpu.padStart(4)} ${p.mem.padStart(4)}  48210  8420 ?        ${p.stat.padEnd(4)} 05:01   ${p.time} ${p.cmd}`
+      );
+      if (args.join('').includes('l') || args.join('').includes('ni')) {
+        const niHeader = 'F S   UID   PID  PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD';
+        const niRows = vmState.processes.map(p =>
+          `0 ${p.stat[0]}  1000 ${String(p.pid).padStart(5)} ${String(p.ppid).padStart(5)}  0  ${String(80 + p.ni).padStart(2)} ${String(p.ni).padStart(3)} -   12052 -      ?        00:${p.time} ${p.cmd}`
+        );
+        return { output: [niHeader, ...niRows].join('\n'), exitCode: 0 };
+      }
+      return { output: [header, ...rows].join('\n'), exitCode: 0 };
+    }
+
+    case 'top':
+      return {
+        exitCode: 0,
+        output: `top - 05:53:12 up 48 min,  1 user,  load average: 0.84, 0.42, 0.21
+Tasks: ${vmState.processes.length} total,   1 running, ${vmState.processes.length - 1} sleeping,   0 stopped,   0 zombie
+%Cpu(s): 19.6 us,  2.1 sy,  0.0 ni, 78.0 id,  0.3 wa,  0.0 hi,  0.0 si
+MiB Mem :   3934.0 total,   1798.9 free,   1091.8 used,   1043.3 buff/cache
+
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+` + vmState.processes.map(p =>
+          `${String(p.pid).padStart(5)} ${p.user.padEnd(9)} ${String(20 + p.ni).padStart(2)} ${String(p.ni).padStart(3)}   48210   8420   4120 ${p.stat[0]}  ${p.cpu.padStart(4)}   ${p.mem.padStart(4)}   ${p.time} ${p.cmd}`
+        ).join('\n')
+      };
+
+    case 'kill': {
+      const pids = args.filter(a => !a.startsWith('-')).map(Number);
+      if (pids.length === 0) return { output: 'kill: usage: kill [-s sigspec | -n signum | -sigspec] pid ...', exitCode: 1 };
+      for (const pid of pids) {
+        if (pid === 1) return { output: 'bash: kill: (1) - Operation not permitted', exitCode: 1 };
+        const idx = vmState.processes.findIndex(p => p.pid === pid);
+        if (idx === -1) return { output: `bash: kill: (${pid}) - No such process`, exitCode: 1 };
+        vmState.processes.splice(idx, 1);
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'renice': {
+      let prio = null;
+      let pid = null;
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-n' && args[i + 1]) prio = parseInt(args[++i], 10);
+        else if (args[i] === '-p' && args[i + 1]) pid = parseInt(args[++i], 10);
+        else if (prio === null) prio = parseInt(args[i], 10);
+        else if (pid === null) pid = parseInt(args[i], 10);
+      }
+      const proc = vmState.processes.find(p => p.pid === pid);
+      if (!proc) return { output: `renice: failed to set priority for ${pid}: No such process`, exitCode: 1 };
+      const oldNi = proc.ni;
+      proc.ni = Math.max(-20, Math.min(19, prio));
+      return { output: `${pid} (process ID) old priority ${oldNi}, new priority ${proc.ni}`, exitCode: 0 };
+    }
+
+    case 'tar': {
+      const flags = args[0] || '';
+      const archivePath = args[1];
+      const targetItems = args.slice(2);
+      if (!archivePath) return { output: 'tar: You must specify one of the -Acdtrux options', exitCode: 2 };
+
+      if (flags.includes('c')) {
+        const listing = [];
+        for (const item of targetItems) {
+          const res = resolveNode(item, true);
+          if (!res) return { output: `tar: ${item}: Cannot stat: No such file or directory`, exitCode: 2 };
+          const collect = (n, p) => {
+            listing.push(p);
+            if (n.type === 'dir') Object.keys(n.children).forEach(k => collect(n.children[k], p + '/' + k));
+          };
+          collect(res.node, item.replace(/\/$/, ''));
+        }
+        const err = writeVirtualFile(archivePath, `# TAR ARCHIVE\n${listing.join('\n')}\n`, false);
+        if (err) return { output: err, exitCode: 2 };
+        return { output: flags.includes('v') ? listing.join('\n') : '', exitCode: 0 };
+      }
+      if (flags.includes('t') || flags.includes('x')) {
+        const res = resolveNode(archivePath, true);
+        if (!res) return { output: `tar: ${archivePath}: Cannot open: No such file or directory`, exitCode: 2 };
+        const entries = res.node.content.split('\n').filter(l => l && !l.startsWith('#'));
+        return { output: entries.join('\n'), exitCode: 0 };
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'uname': {
+      const f = args[0] || '-s';
+      if (f === '-r') return { output: '6.8.0-45-lpic', exitCode: 0 };
+      if (f === '-m') return { output: 'x86_64', exitCode: 0 };
+      if (f === '-n') return { output: 'lpic1-node01', exitCode: 0 };
+      if (f === '-a') return { output: 'Linux lpic1-node01 6.8.0-45-lpic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux', exitCode: 0 };
+      return { output: 'Linux', exitCode: 0 };
+    }
+
+    case 'lscpu':
+      return {
+        exitCode: 0,
+        output: `Architecture:            x86_64
+  CPU op-mode(s):        32-bit, 64-bit
+  Address sizes:         46 bits physical, 48 bits virtual
+  Byte Order:            Little Endian
+CPU(s):                  2
+  On-line CPU(s) list:   0,1
+Vendor ID:               GenuineIntel
+  Model name:            Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+  CPU MHz:               2400.000
+  L3 cache:              35 MiB`
+      };
+
+    case 'free':
+      return {
+        exitCode: 0,
+        output: `               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.1Gi       1.8Gi        12Mi       1.0Gi       2.8Gi
+Swap:          2.0Gi          0B       2.0Gi`
+      };
+
+    case 'df': {
+      const header = 'Filesystem      Size  Used Avail Use% Mounted on';
+      const rows = vmState.mounts.map(m =>
+        `${m.device.padEnd(15)} ${m.size.padStart(4)}  ${m.used.padStart(4)}  ${m.avail.padStart(4)} ${m.pct.padStart(4)} ${m.mountpoint}`
+      );
+      return { output: [header, ...rows].join('\n'), exitCode: 0 };
+    }
+
+    case 'du': {
+      const target = args.find(a => !a.startsWith('-')) || '.';
+      const res = resolveNode(target, true);
+      if (!res) return { output: `du: cannot access '${target}': No such file or directory`, exitCode: 1 };
+      return { output: `24K\t${target}`, exitCode: 0 };
+    }
+
+    case 'lsblk':
+      return {
+        exitCode: 0,
+        output: `NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   42G  0 disk 
+├─sda1   8:1    0   40G  0 part /
+└─sda2   8:2    0    1G  0 part /boot
+sdb      8:16   0   20G  0 disk 
+└─sdb1   8:17   0   20G  0 part ${vmState.mounts.find(m => m.device === '/dev/sdb1')?.mountpoint || ''}`
+      };
+
+    case 'mount': {
+      if (args.length === 0) {
+        return { output: vmState.mounts.map(m => `${m.device} on ${m.mountpoint} type ${m.fstype} (${m.options})`).join('\n'), exitCode: 0 };
+      }
+      if (args.length < 2) return { output: 'mount: bad usage', exitCode: 1 };
+      const [dev, mp] = args;
+      const mpRes = resolveNode(mp, true);
+      if (!mpRes || mpRes.node.type !== 'dir') return { output: `mount: ${mp}: mount point does not exist.`, exitCode: 32 };
+      if (!vmState.mounts.some(m => m.device === dev)) {
+        vmState.mounts.push({ device: dev, mountpoint: mpRes.path, fstype: 'ext4', options: 'rw,relatime', size: '20G', used: '120M', avail: '19G', pct: '1%' });
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'umount': {
+      if (args.length === 0) return { output: 'umount: bad usage', exitCode: 1 };
+      const target = args[0];
+      const idx = vmState.mounts.findIndex(m => m.device === target || m.mountpoint === normalizePath(target));
+      if (idx === -1) return { output: `umount: ${target}: not mounted.`, exitCode: 32 };
+      if (vmState.mounts[idx].mountpoint === '/') return { output: 'umount: /: target is busy.', exitCode: 32 };
+      vmState.mounts.splice(idx, 1);
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'systemctl': {
+      const [action, unitRaw] = args;
+      if (!action || !unitRaw) return { output: 'Usage: systemctl [status|start|stop|restart|enable|disable] UNIT', exitCode: 1 };
+      const unit = unitRaw.replace(/\.service$/, '');
+      const svc = vmState.services[unit];
+      if (!svc) return { output: `Unit ${unit}.service could not be found.`, exitCode: 4 };
+
+      if (action === 'start' || action === 'restart') { svc.active = 'active'; return { output: '', exitCode: 0 }; }
+      if (action === 'stop') { svc.active = 'inactive'; return { output: '', exitCode: 0 }; }
+      if (action === 'enable') { svc.enabled = 'enabled'; return { output: `Created symlink /etc/systemd/system/multi-user.target.wants/${unit}.service -> /lib/systemd/system/${unit}.service.`, exitCode: 0 }; }
+      if (action === 'disable') { svc.enabled = 'disabled'; return { output: `Removed "/etc/systemd/system/multi-user.target.wants/${unit}.service".`, exitCode: 0 }; }
+      if (action === 'status') {
+        return {
+          exitCode: svc.active === 'active' ? 0 : 3,
+          output: `● ${unit}.service - ${svc.desc}
+     Loaded: loaded (/lib/systemd/system/${unit}.service; ${svc.enabled}; preset: enabled)
+     Active: ${svc.active === 'active' ? 'active (running)' : 'inactive (dead)'} since Sat 2026-12-05 05:01:02 +07`
+        };
+      }
+      return { output: `Unknown operation ${action}.`, exitCode: 1 };
+    }
+
+    case 'apt':
+    case 'apt-get': {
+      const [sub, pkg] = args;
+      if (sub === 'update') {
+        return { output: 'Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nReading package lists... Done', exitCode: 0 };
+      }
+      if (sub === 'install' && pkg) {
+        if (!vmState.packages[pkg]) {
+          vmState.packages[pkg] = { installed: true, version: '1.0.0-lpic', manager: 'apt' };
+        } else {
+          vmState.packages[pkg].installed = true;
+        }
+        return { output: `Reading package lists... Done\nBuilding dependency tree... Done\nThe following NEW packages will be installed:\n  ${pkg}\nUnpacking ${pkg} (${vmState.packages[pkg].version}) ...\nSetting up ${pkg} (${vmState.packages[pkg].version}) ...`, exitCode: 0 };
+      }
+      return { output: 'apt 2.7.14 (amd64) - Usage: apt [update|install <pkg>|remove <pkg>]', exitCode: 0 };
+    }
+
+    case 'dpkg': {
+      if (args[0] === '-l') {
+        const lines = ['Desired=Unknown/Install/Remove/Purge/Hold', '| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst', '||/ Name             Version          Architecture Description', '+++-================-================-============-========================'];
+        Object.entries(vmState.packages).filter(([, v]) => v.installed).forEach(([k, v]) => {
+          lines.push(`ii  ${k.padEnd(16)} ${v.version.padEnd(16)} amd64        LPIC-1 system package`);
+        });
+        return { output: lines.join('\n'), exitCode: 0 };
+      }
+      return { output: 'dpkg: action required (-l, -i, -s, -L)', exitCode: 1 };
+    }
+
+    case 'groupadd': {
+      const grpName = args[args.length - 1];
+      if (!grpName || grpName.startsWith('-')) return { output: 'Usage: groupadd [options] GROUP', exitCode: 2 };
+      const grpNode = resolveNode('/etc/group').node;
+      if (grpNode.content.includes(`${grpName}:`)) return { output: `groupadd: group '${grpName}' already exists`, exitCode: 9 };
+      const newGid = 1020 + grpNode.content.split('\n').length;
+      grpNode.content += `\n${grpName}:x:${newGid}:`;
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'useradd': {
+      let createHome = false, shell = '/bin/sh', suppGroup = '';
+      let username = '';
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-m') createHome = true;
+        else if (args[i] === '-s') shell = args[++i];
+        else if (args[i] === '-G') suppGroup = args[++i];
+        else if (args[i] === '-g') i++;
+        else if (!args[i].startsWith('-')) username = args[i];
+      }
+      if (!username) return { output: 'Usage: useradd [options] LOGIN', exitCode: 2 };
+      const passwdNode = resolveNode('/etc/passwd').node;
+      const grpNode = resolveNode('/etc/group').node;
+      if (passwdNode.content.includes(`${username}:`)) return { output: `useradd: user '${username}' already exists`, exitCode: 9 };
+
+      const newUid = 1010 + passwdNode.content.split('\n').length;
+      passwdNode.content += `\n${username}:x:${newUid}:${newUid}::/home/${username}:${shell}`;
+      grpNode.content += `\n${username}:x:${newUid}:`;
+
+      if (suppGroup) {
+        suppGroup.split(',').forEach(g => {
+          grpNode.content = grpNode.content.split('\n').map(line => {
+            if (line.startsWith(`${g}:`)) {
+              return line.endsWith(':') ? `${line}${username}` : `${line},${username}`;
+            }
+            return line;
+          }).join('\n');
+        });
+      }
+      if (createHome) {
+        vmState.fs.children.home.children[username] = {
+          type: 'dir', mode: 0o755, owner: username, group: username, inode: vmState.nextInode++, mtime: 'Dec  5 05:53', children: {}
+        };
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'usermod': {
+      let append = false, suppGroup = '', shell = '', username = '';
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-aG') { append = true; suppGroup = args[++i]; }
+        else if (args[i] === '-G') { suppGroup = args[++i]; }
+        else if (args[i] === '-s') { shell = args[++i]; }
+        else if (!args[i].startsWith('-')) username = args[i];
+      }
+      if (!username) return { output: 'Usage: usermod [options] LOGIN', exitCode: 2 };
+      if (suppGroup) {
+        const grpNode = resolveNode('/etc/group').node;
+        grpNode.content = grpNode.content.split('\n').map(line => {
+          if (line.startsWith(`${suppGroup}:`) && !line.includes(username)) {
+            return line.endsWith(':') ? `${line}${username}` : `${line},${username}`;
+          }
+          return line;
+        }).join('\n');
+      }
+      if (shell) {
+        const passwdNode = resolveNode('/etc/passwd').node;
+        passwdNode.content = passwdNode.content.split('\n').map(l => {
+          if (l.startsWith(`${username}:`)) {
+            const p = l.split(':'); p[6] = shell; return p.join(':');
+          }
+          return l;
+        }).join('\n');
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'id': {
+      const target = args[0] || vmState.user;
+      const passwdLine = resolveNode('/etc/passwd').node.content.split('\n').find(l => l.startsWith(`${target}:`));
+      if (!passwdLine) return { output: `id: '${target}': no such user`, exitCode: 1 };
+      const [, , uid, gid] = passwdLine.split(':');
+      const groups = resolveNode('/etc/group').node.content.split('\n')
+        .filter(l => l.startsWith(`${target}:`) || l.split(':')[3]?.split(',').includes(target))
+        .map(l => `${l.split(':')[2]}(${l.split(':')[0]})`);
+      return { output: `uid=${uid}(${target}) gid=${gid}(${target}) groups=${groups.join(',')}`, exitCode: 0 };
+    }
+
+    case 'crontab': {
+      if (args[0] === '-l') return { output: vmState.userCrontab.replace(/\n$/, ''), exitCode: 0 };
+      if (args[0] === '-r') { vmState.userCrontab = ''; return { output: '', exitCode: 0 }; }
+      if (args[0] === '-') {
+        vmState.userCrontab = (stdin || '') + '\n';
+        return { output: '', exitCode: 0 };
+      }
+      if (args[0] === '-e') {
+        if (args[1]) {
+          vmState.userCrontab += args.slice(1).join(' ') + '\n';
+          return { output: 'crontab: installing new crontab', exitCode: 0 };
+        }
+        return { output: 'Tip: In this browser terminal, install cron entries non-interactively via:\n  echo "15 3 * * * /opt/scripts/backup.sh" | crontab -', exitCode: 0 };
+      }
+      return { output: 'usage: crontab [-l | -r | -e | -]', exitCode: 1 };
+    }
+
+    case 'ip': {
+      const sub = args[0] || 'a';
+      if (sub.startsWith('a')) {
+        return {
+          exitCode: 0,
+          output: `1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.42/24 brd 192.168.1.255 scope global dynamic eth0
+       valid_lft 84120sec preferred_lft 84120sec`
+        };
+      }
+      if (sub.startsWith('r')) {
+        return {
+          exitCode: 0,
+          output: `default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.42 metric 100
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.42 metric 100`
+        };
+      }
+      return { output: 'Usage: ip [ addr | route | link ]', exitCode: 0 };
+    }
+
+    case 'ss':
+      return {
+        exitCode: 0,
+        output: `Netid  State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port  Process
+udp    UNCONN  0       0              0.0.0.0:68           0.0.0.0:*
+tcp    LISTEN  0       128            0.0.0.0:22           0.0.0.0:*      users:(("sshd",pid=740,fd=3))
+tcp    LISTEN  0       511            0.0.0.0:80           0.0.0.0:*      users:(("nginx",pid=892,fd=6))
+tcp    LISTEN  0       128               [::]:22              [::]:*      users:(("sshd",pid=740,fd=4))`
+      };
+
+    case 'ping': {
+      const host = args.find(a => !a.startsWith('-')) || 'localhost';
+      return {
+        exitCode: 0,
+        output: `PING ${host} (93.184.216.34) 56(84) bytes of data.
+64 bytes from ${host} (93.184.216.34): icmp_seq=1 ttl=56 time=11.4 ms
+64 bytes from ${host} (93.184.216.34): icmp_seq=2 ttl=56 time=11.8 ms
+--- ${host} ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms`
+      };
+    }
+
+    case 'dig': {
+      const domain = args.find(a => !a.startsWith('-') && !a.startsWith('+')) || 'hornbillmyanmar.org';
+      if (args.includes('+short')) return { output: '172.67.188.94', exitCode: 0 };
+      return {
+        exitCode: 0,
+        output: `; <<>> DiG 9.18.28-0ubuntu0.24.04.1 <<>> ${domain}
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48192
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; QUESTION SECTION:
+;${domain}.                     IN      A
+
+;; ANSWER SECTION:
+${domain}.              300     IN      A       172.67.188.94
+
+;; Query time: 14 msec
+;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)
+;; WHEN: Sat Dec 05 05:53:20 +07 2026`
+      };
+    }
+
+    case 'host':
+    case 'nslookup': {
+      const domain = args[0] || 'hornbillmyanmar.org';
+      return { output: `${domain} has address 172.67.188.94`, exitCode: 0 };
+    }
+
+    case 'export': {
+      if (args.length === 0) {
+        return { output: Object.entries(vmState.env).map(([k, v]) => `declare -x ${k}="${v}"`).join('\n'), exitCode: 0 };
+      }
+      for (const a of args) {
+        const eqIdx = a.indexOf('=');
+        if (eqIdx > 0) {
+          const k = a.slice(0, eqIdx);
+          const v = a.slice(eqIdx + 1);
+          vmState.env[k] = v;
+        }
+      }
+      return { output: '', exitCode: 0 };
+    }
+
+    case 'env':
+    case 'printenv':
+      return { output: Object.entries(vmState.env).map(([k, v]) => `${k}=${v}`).join('\n'), exitCode: 0 };
+
+    case 'alias':
+      return { output: Object.entries(vmState.aliases).map(([k, v]) => `alias ${k}='${v}'`).join('\n'), exitCode: 0 };
+
+    case 'history':
+      return { output: commandHistory.map((c, i) => `  ${String(i + 1).padStart(3)}  ${c}`).join('\n'), exitCode: 0 };
+
+    case 'man': {
+      const topic = args[0];
+      if (!topic) return { output: 'What manual page do you want?\nFor example, try \'man grep\'.', exitCode: 1 };
+      if (MAN_PAGES[topic]) return { output: MAN_PAGES[topic], exitCode: 0 };
+      return { output: `No manual entry for ${topic} (try: ls, grep, find, chmod, chown, ln, tar, cut, sed, awk, ps, kill, systemctl, useradd, crontab, ip, ss)`, exitCode: 16 };
+    }
+
+    default: {
+      // Check KEY=VALUE local assignment
+      if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(cmd)) {
+        const eqIdx = cmd.indexOf('=');
+        vmState.env[cmd.slice(0, eqIdx)] = cmd.slice(eqIdx + 1);
+        return { output: '', exitCode: 0 };
+      }
+      return { output: `bash: ${cmd}: command not found (type 'help' for available commands)`, exitCode: 127 };
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 7. TERMINAL UI INTERACTION, AUTOCOMPLETE & OUTPUT RENDERING
+// ----------------------------------------------------------------------------
+const termOutputEl = document.getElementById('terminal-output');
+const termInputEl = document.getElementById('terminal-input');
+const termPromptEl = document.getElementById('terminal-prompt');
+const termTitleEl = document.getElementById('term-window-title');
+
+function escapeHTML(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function appendTerminalBlock(promptStr, cmdText, outputText) {
+  if (promptStr !== null) {
+    const cmdLine = document.createElement('div');
+    cmdLine.className = 'flex items-start gap-2 break-all';
+    cmdLine.innerHTML = `<span class="text-phosphor font-semibold shrink-0">${escapeHTML(promptStr)}</span><span class="text-white font-medium">${escapeHTML(cmdText)}</span>`;
+    termOutputEl.appendChild(cmdLine);
+  }
+  if (outputText !== undefined && outputText !== '') {
+    const outPre = document.createElement('pre');
+    outPre.className = 'whitespace-pre-wrap break-words text-slate-300 font-mono text-[13px] sm:text-sm pb-1';
+    outPre.textContent = outputText;
+    termOutputEl.appendChild(outPre);
+  }
+  termOutputEl.scrollTop = termOutputEl.scrollHeight;
+}
+
+function printBootBanner() {
+  termOutputEl.innerHTML = '';
+  const banner = document.createElement('div');
+  banner.className = 'text-xs font-mono text-slate-400 border-b border-slate-800 pb-3 mb-2 space-y-1';
+  banner.innerHTML = `
+    <div class="text-emerald-400 font-bold">Welcome to HornbillMyanmar LPIC1 Trainer (lpic1-node01) — Interactive Exam Lab</div>
+    <div>System: GNU/Linux 6.8.0-45-lpic x86_64 | Shell: /bin/bash | User: student (uid=1000)</div>
+    <div class="text-slate-500">Type <span class="text-amber-300">help</span> for supported commands, <span class="text-amber-300">man &lt;cmd&gt;</span> for manuals, or use <span class="text-amber-300">Tab</span> for auto-completion.</div>
+  `;
+  termOutputEl.appendChild(banner);
+}
+
+function getPromptString() {
+  const shortCwd = vmState.cwd === vmState.env.HOME
+    ? '~'
+    : vmState.cwd.startsWith(vmState.env.HOME + '/')
+      ? '~' + vmState.cwd.slice(vmState.env.HOME.length)
+      : vmState.cwd;
+  return `${vmState.user}@lpic1-node01:${shortCwd}$`;
+}
+
+function updatePromptUI() {
+  const p = getPromptString();
+  termPromptEl.textContent = p;
+  termTitleEl.textContent = `${p.replace('$', '')} (bash)`;
+}
+
+function focusTerminalInput() {
+  termInputEl.focus();
+}
+
+function clearTerminal() {
+  termOutputEl.innerHTML = '';
+  focusTerminalInput();
+}
+
+function insertTextAndFocus(cmd) {
+  termInputEl.value = cmd;
+  focusTerminalInput();
+}
+
+function appendCharToInput(str) {
+  termInputEl.value += str;
+  focusTerminalInput();
+}
+
+function historyNavigate(dir) {
+  if (commandHistory.length === 0) return;
+  historyIndex = Math.max(0, Math.min(commandHistory.length, historyIndex + dir));
+  termInputEl.value = historyIndex === commandHistory.length ? '' : commandHistory[historyIndex];
+  focusTerminalInput();
+}
+
+function handleTabComplete() {
+  const val = termInputEl.value;
+  const parts = val.split(' ');
+  const lastToken = parts[parts.length - 1];
+
+  // Command completion if first word
+  if (parts.length === 1 && !lastToken.includes('/')) {
+    const cmds = ['ls', 'cd', 'pwd', 'mkdir', 'rmdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'head', 'tail', 'wc', 'sort', 'uniq', 'cut', 'tr', 'sed', 'awk', 'grep', 'egrep', 'find', 'which', 'whereis', 'chmod', 'chown', 'chgrp', 'umask', 'ln', 'tar', 'ps', 'top', 'kill', 'renice', 'df', 'du', 'mount', 'umount', 'lsblk', 'uname', 'lscpu', 'free', 'systemctl', 'useradd', 'usermod', 'groupadd', 'id', 'crontab', 'ip', 'ss', 'ping', 'dig', 'host', 'nslookup', 'apt', 'dpkg', 'echo', 'export', 'env', 'alias', 'man', 'help', 'clear'];
+    const matches = cmds.filter(c => c.startsWith(lastToken));
+    if (matches.length === 1) {
+      parts[0] = matches[0] + ' ';
+      termInputEl.value = parts.join(' ');
+    } else if (matches.length > 1) {
+      appendTerminalBlock(getPromptString(), val, matches.join('  '));
+    }
+    return;
+  }
+
+  // Path completion
+  const slashIdx = lastToken.lastIndexOf('/');
+  const dirPart = slashIdx === -1 ? '.' : (slashIdx === 0 ? '/' : lastToken.slice(0, slashIdx));
+  const prefix = slashIdx === -1 ? lastToken : lastToken.slice(slashIdx + 1);
+  const dirRes = resolveNode(dirPart, true);
+  if (!dirRes || dirRes.node.type !== 'dir') return;
+
+  const entries = Object.keys(dirRes.node.children).filter(k => k.startsWith(prefix));
+  if (entries.length === 1) {
+    const completedName = entries[0] + (dirRes.node.children[entries[0]].type === 'dir' ? '/' : '');
+    parts[parts.length - 1] = slashIdx === -1 ? completedName : (dirPart === '/' ? '/' + completedName : dirPart + '/' + completedName);
+    termInputEl.value = parts.join(' ');
+  } else if (entries.length > 1) {
+    appendTerminalBlock(getPromptString(), val, entries.join('  '));
+  }
+}
+
+termInputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const raw = termInputEl.value;
+    const promptBefore = getPromptString();
+    termInputEl.value = '';
+    if (raw.trim()) {
+      commandHistory.push(raw);
+      historyIndex = commandHistory.length;
+    }
+    const out = executeLine(raw);
+    if (raw.trim() !== 'clear') {
+      appendTerminalBlock(promptBefore, raw, out);
+    }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    historyNavigate(-1);
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    historyNavigate(1);
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    handleTabComplete();
+  } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+    e.preventDefault();
+    clearTerminal();
+  } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+    e.preventDefault();
+    appendTerminalBlock(getPromptString(), termInputEl.value + '^C', '');
+    termInputEl.value = '';
+  }
+});
+
+// ----------------------------------------------------------------------------
+// 8. LAB CURRICULUM UI, VERIFICATION ENGINE & MODALS
+// ----------------------------------------------------------------------------
+function getActiveTask() {
+  return LPIC_CURRICULUM[currentModuleIndex].tasks[currentTaskIndex];
+}
+
+function getGlobalDrillNumber() {
+  let count = 0;
+  for (let m = 0; m < currentModuleIndex; m++) count += LPIC_CURRICULUM[m].tasks.length;
+  return count + currentTaskIndex + 1;
+}
+
+function renderCurriculumUI() {
+  // Populate Module Select Dropdown
+  const modSelect = document.getElementById('module-select');
+  modSelect.innerHTML = LPIC_CURRICULUM.map((m, idx) => {
+    const doneCount = m.tasks.filter(t => completedTasks.has(t.id)).length;
+    return `<option value="${idx}" ${idx === currentModuleIndex ? 'selected' : ''}>${m.title} (${doneCount}/${m.tasks.length} Done)</option>`;
+  }).join('');
+
+  const mod = LPIC_CURRICULUM[currentModuleIndex];
+  document.getElementById('module-badge').textContent = mod.code;
+
+  // Render Task Step Pills
+  const pillsContainer = document.getElementById('module-tasks-pills');
+  pillsContainer.innerHTML = mod.tasks.map((t, idx) => {
+    const isDone = completedTasks.has(t.id);
+    const isActive = idx === currentTaskIndex;
+    let cls = 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold border transition cursor-pointer shrink-0 ';
+    if (isActive) {
+      cls += 'bg-indigo-600 text-white border-indigo-600 shadow-xs';
+    } else if (isDone) {
+      cls += 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100';
+    } else {
+      cls += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+    }
+    return `<button onclick="selectTask(${idx})" class="${cls}">${isDone ? '✓ ' : ''}Task ${idx + 1}</button>`;
+  }).join('');
+
+  // Render Active Task Details
+  const task = getActiveTask();
+  const isDone = completedTasks.has(task.id);
+  const globalNum = getGlobalDrillNumber();
+
+  document.getElementById('task-number-badge').textContent = `DRILL #${globalNum}`;
+  document.getElementById('task-objective-tag').textContent = task.objective;
+  document.getElementById('task-cmd-focus').textContent = task.cmdFocus;
+  document.getElementById('task-title').textContent = task.title;
+  document.getElementById('task-subtitle').textContent = task.subtitle;
+  document.getElementById('task-theory').innerHTML = task.theory;
+  document.getElementById('task-mission').innerHTML = task.mission;
+  document.getElementById('task-xp-reward').textContent = `+${task.xp} XP`;
+  document.getElementById('hint-text').textContent = task.hint;
+  document.getElementById('solution-text').textContent = task.solution;
+
+  // Status Pill
+  const statusPill = document.getElementById('task-status-pill');
+  if (isDone) {
+    statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+    statusPill.textContent = '✓ Completed';
+  } else {
+    statusPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+    statusPill.textContent = 'Pending Verification';
+  }
+
+  // Hide Hint, Solution, and Verification feedback on task switch
+  document.getElementById('hint-box').classList.add('hidden');
+  document.getElementById('solution-box').classList.add('hidden');
+  const fb = document.getElementById('verification-feedback');
+  fb.classList.add('hidden');
+
+  // Footer counter & buttons
+  document.getElementById('footer-drill-counter').textContent = `Drill ${globalNum} of ${ALL_TASKS.length}`;
+  document.getElementById('btn-prev-task').disabled = (currentModuleIndex === 0 && currentTaskIndex === 0);
+  document.getElementById('btn-next-task').disabled = (currentModuleIndex === LPIC_CURRICULUM.length - 1 && currentTaskIndex === mod.tasks.length - 1);
+
+  updateProgressHeader();
+}
+
+function updateProgressHeader() {
+  const total = ALL_TASKS.length;
+  const done = completedTasks.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('header-progress-text').textContent = `${done}/${total} (${pct}%)`;
+  document.getElementById('header-progress-bar').style.width = `${pct}%`;
+  document.getElementById('header-xp').textContent = totalXP;
+}
+
+function selectModule(modIdx) {
+  currentModuleIndex = Number(modIdx);
+  currentTaskIndex = 0;
+  renderCurriculumUI();
+}
+
+function selectTask(taskIdx) {
+  currentTaskIndex = Number(taskIdx);
+  renderCurriculumUI();
+}
+
+function navigateTask(delta) {
+  const mod = LPIC_CURRICULUM[currentModuleIndex];
+  if (delta === 1) {
+    if (currentTaskIndex + 1 < mod.tasks.length) {
+      currentTaskIndex++;
+    } else if (currentModuleIndex + 1 < LPIC_CURRICULUM.length) {
+      currentModuleIndex++;
+      currentTaskIndex = 0;
+    }
+  } else if (delta === -1) {
+    if (currentTaskIndex - 1 >= 0) {
+      currentTaskIndex--;
+    } else if (currentModuleIndex - 1 >= 0) {
+      currentModuleIndex--;
+      currentTaskIndex = LPIC_CURRICULUM[currentModuleIndex].tasks.length - 1;
+    }
+  }
+  renderCurriculumUI();
+}
+
+function toggleHint() {
+  document.getElementById('hint-box').classList.toggle('hidden');
+}
+
+function toggleSolution() {
+  document.getElementById('solution-box').classList.toggle('hidden');
+}
+
+function runSolutionInTerminal() {
+  const task = getActiveTask();
+  // On mobile, switch to terminal pane automatically so user sees execution
+  if (window.innerWidth < 1024) switchMobilePane('term');
+  const promptBefore = getPromptString();
+  commandHistory.push(task.solution);
+  historyIndex = commandHistory.length;
+  const out = executeLine(task.solution);
+  appendTerminalBlock(promptBefore, task.solution, out);
+}
+
+function verifyCurrentTask(manualClick = false) {
+  const task = getActiveTask();
+  const res = task.verify(vmState);
+  const fb = document.getElementById('verification-feedback');
+  fb.classList.remove('hidden');
+
+  if (res.ok) {
+    fb.className = 'mt-3.5 p-3 rounded-lg border text-xs font-semibold bg-emerald-50 border-emerald-300 text-emerald-900';
+    fb.textContent = '✓ ' + res.msg;
+
+    if (!completedTasks.has(task.id)) {
+      completedTasks.add(task.id);
+      totalXP += task.xp;
+      saveProgress();
+      showToast(`Drill Completed! (+${task.xp} XP)`, res.msg);
+    }
+    renderCurriculumUI();
+    fb.classList.remove('hidden');
+  } else {
+    fb.className = 'mt-3.5 p-3 rounded-lg border text-xs font-semibold bg-rose-50 border-rose-300 text-rose-900';
+    fb.textContent = '✗ ' + res.msg;
+  }
+}
+
+function autoCheckTaskCompletion() {
+  const task = getActiveTask();
+  if (completedTasks.has(task.id)) return;
+  const res = task.verify(vmState);
+  if (res.ok) {
+    verifyCurrentTask(false);
+  }
+}
+
+let toastTimer = null;
+function showToast(title, msg) {
+  const banner = document.getElementById('toast-banner');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-msg').textContent = msg;
+  banner.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
+}
+
+// Mobile Pane Toggle
+function switchMobilePane(pane) {
+  const labPane = document.getElementById('pane-lab');
+  const termPane = document.getElementById('pane-term');
+  const tabLab = document.getElementById('mob-tab-lab');
+  const tabTerm = document.getElementById('mob-tab-term');
+
+  if (pane === 'lab') {
+    labPane.classList.remove('hidden');
+    labPane.classList.add('flex');
+    termPane.classList.add('hidden');
+    termPane.classList.remove('flex');
+    tabLab.className = 'flex-1 py-2 text-xs font-semibold text-emerald-400 border-b-2 border-emerald-400 bg-slate-800/50';
+    tabTerm.className = 'flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent';
+  } else {
+    termPane.classList.remove('hidden');
+    termPane.classList.add('flex');
+    labPane.classList.add('hidden');
+    labPane.classList.remove('flex');
+    tabTerm.className = 'flex-1 py-2 text-xs font-semibold text-emerald-400 border-b-2 border-emerald-400 bg-slate-800/50';
+    tabLab.className = 'flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent';
+    focusTerminalInput();
+  }
+}
+
+// Modals
+function openReadinessModal() {
+  const body = document.getElementById('readiness-body');
+  body.innerHTML = LPIC_CURRICULUM.map(mod => {
+    const done = mod.tasks.filter(t => completedTasks.has(t.id)).length;
+    const total = mod.tasks.length;
+    const pct = Math.round((done / total) * 100);
+    return `
+      <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div>
+            <span class="text-[11px] font-mono font-bold text-indigo-600">${mod.code}</span>
+            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">${mod.title}</h4>
+          </div>
+          <span class="font-mono font-bold text-xs ${pct === 100 ? 'text-emerald-600' : 'text-slate-700'}">${done}/${total} (${pct}%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-500 transition-all" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('readiness-modal').classList.remove('hidden');
+}
+
+function closeReadinessModal() {
+  document.getElementById('readiness-modal').classList.add('hidden');
+}
+
+function openManModal(selectedCmd = 'ls') {
+  const btnWrap = document.getElementById('man-cmd-buttons');
+  btnWrap.innerHTML = Object.keys(MAN_PAGES).map(cmd => `
+    <button onclick="openManModal('${cmd}')"
+      class="px-2.5 py-1 rounded font-mono text-xs border transition cursor-pointer ${cmd === selectedCmd ? 'bg-sky-600 text-white border-sky-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}">
+      ${cmd}
+    </button>
+  `).join('');
+  document.getElementById('man-modal-content').textContent = MAN_PAGES[selectedCmd] || '';
+  document.getElementById('man-modal').classList.remove('hidden');
+}
+
+function closeManModal() {
+  document.getElementById('man-modal').classList.add('hidden');
+}
+
+function confirmResetVM() {
+  document.getElementById('reset-modal').classList.remove('hidden');
+}
+
+function closeResetModal() {
+  document.getElementById('reset-modal').classList.add('hidden');
+}
+
+function executeResetVM(wipeProgress) {
+  vmState = createInitialVMState();
+  if (wipeProgress) {
+    completedTasks.clear();
+    totalXP = 0;
+    saveProgress();
+  }
+  closeResetModal();
+  updatePromptUI();
+  printBootBanner();
+  appendTerminalBlock(null, '', '[SYSTEM] Virtual machine lpic1-node01 rebooted to clean snapshot.');
+  renderCurriculumUI();
+  showToast('VM Snapshot Restored', wipeProgress ? 'Filesystem and progress reset.' : 'Filesystem reset; completed badges preserved.');
+}
+
+// ----------------------------------------------------------------------------
+// 9. INITIALIZE APPLICATION ON LOAD
+// ----------------------------------------------------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+  printBootBanner();
+  updatePromptUI();
+  renderCurriculumUI();
+  if (window.innerWidth >= 1024) {
+    focusTerminalInput();
+  }
+});
+</script>
+</body>
+</html>
